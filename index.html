@@ -201,11 +201,12 @@ button,input,#join,.bil,#card li,#brake,#steer{color:var(--ink)}#card li.tete,.g
 #chef details,#regl details{background:#ffffff12}#chef [data-o] button,#regl .row button{background:var(--clair);color:#fff}#chef [data-o] button[aria-pressed=true],#regl .row button[aria-pressed=true]{background:#fff;color:var(--ink)}
 .bil,.bil[aria-pressed=true],#ctr .bil[aria-pressed=true]{background:#fff;color:var(--ink)}#cgo{box-shadow:0 0 0 12px var(--y)}#pad.jeu #knob{background:#fff}
 /* titre animé */
+.titre{display:flex;align-items:center;justify-content:center;gap:.13em}.fanion{flex:none;width:1.16em;height:1.317em;pointer-events:none}.fanion.g{transform:scaleX(-1)}
 .titre .mot{display:inline-block;white-space:nowrap}.titre i{margin:0 .025em;position:relative;display:inline-block;font-style:normal;text-shadow:0 .06em 0 #14133a,0 0 .3em color-mix(in srgb,currentColor 55%,transparent);animation:onde 2.6s ease-in-out calc(var(--i)*.11s) infinite}
 .titre i::after{content:attr(data-l);position:absolute;inset:0;color:#fff;text-shadow:0 0 .3em #fff;opacity:0;animation:reflet 3.4s linear calc(var(--i)*.075s) infinite}
 @keyframes onde{0%,100%{transform:translateY(.05em)}50%{transform:translateY(-.05em)}}@keyframes reflet{0%,72%,100%{opacity:0}80%{opacity:.95}90%{opacity:0}}
-#panel .titre{font-size:32px;line-height:1.3;white-space:nowrap;flex:none}
-#form .titre{text-align:center;font-size:clamp(46px,15.5vw,68px);line-height:1.28;padding:.04em 0 0}#form #autres{margin-top:0}#st{min-height:0}#st:empty{display:none}
+#panel .titre{font-size:38px;line-height:1.26;flex:none;text-align:center}#panel .lettres{width:min-content}
+#form .titre{text-align:center;font-size:clamp(34px,12vw,60px);line-height:1.28;padding:.04em 0 0}#form .lettres{width:min-content}#form #autres{margin-top:0}#st{min-height:0}#st:empty{display:none}
 /* choix de la voiture */
 .tourne{position:relative;flex:1 1 0;min-height:0}.tourne img{position:absolute;inset:0;width:100%;height:100%;max-height:none!important;object-fit:contain;padding:8%}.tourne canvas{position:absolute;inset:0;width:100%;height:100%}.tourne:has(canvas.la) img{visibility:hidden}
 #gi3{flex:1 1 150px;min-height:150px;max-height:260px}#gv{justify-content:center}#gt{color:#cfceff}
@@ -214,7 +215,7 @@ button,input,#join,.bil,#card li,#brake,#steer{color:var(--ink)}#card li.tete,.g
 #gc,#garc{background:none;padding:0}#gc{display:grid;grid-template-columns:repeat(8,minmax(0,44px));justify-content:space-between;gap:6px}#gc button,#garc button{width:100%;min-width:0;min-height:0;height:auto;aspect-ratio:1;border-radius:50%;padding:0;border:0;box-shadow:none;transition:transform .15s}#garc button{width:48px}
 #gc button[aria-pressed=true],#garc button[aria-pressed=true]{border:0;box-shadow:0 0 0 3px var(--y),0 0 0 6px #fff;transform:scale(.9)}#gc button:disabled,#garc button:disabled{opacity:.28;filter:none;background-image:none}
 #gok:disabled{background:#26a866;box-shadow:0 5px 0 #1a7a49}
-@media(orientation:landscape) and (max-height:520px){#form .titre{font-size:36px;padding:0}#gi3{min-height:90px;max-height:none}#gv{display:grid;grid-template-rows:1fr auto;grid-template-columns:1fr;justify-content:stretch}#gars{grid-template-rows:1fr auto auto auto}#gv{grid-row:1/5}.veh .tourne{min-height:60px}#gc{grid-template-columns:repeat(8,minmax(0,38px))}#gl{align-content:center}#cgo{box-shadow:0 0 0 8px var(--y)}#gt{margin-bottom:4px}}
+@media(orientation:landscape) and (max-height:520px){#form .titre{font-size:36px;padding:0}#form .lettres{white-space:nowrap;width:auto}#gi3{min-height:90px;max-height:none}#gv{display:grid;grid-template-rows:1fr auto;grid-template-columns:1fr;justify-content:stretch}#gars{grid-template-rows:1fr auto auto auto}#gv{grid-row:1/5}.veh .tourne{min-height:60px}#gc{grid-template-columns:repeat(8,minmax(0,38px))}#gl{align-content:center}#cgo{box-shadow:0 0 0 8px var(--y)}#gt{margin-bottom:4px}}
 @media(orientation:portrait) and (max-width:700px){.veh .tourne{flex:none;height:110px}}
 </style>
 <main id="pad" hidden>
@@ -233,6 +234,6 @@ button,input,#join,.bil,#card li,#brake,#steer{color:var(--ink)}#card li.tete,.g
 </div></main>
 
 <script src="qrcode.js"></script>
-<script src="circuits.js?v=30"></script>
-<script src="game.js?v=30"></script>
+<script src="circuits.js?v=31"></script>
+<script src="game.js?v=31"></script>
 </body></html>

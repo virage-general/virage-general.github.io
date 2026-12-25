@@ -8,7 +8,7 @@ const LD={},load=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createE
 const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=30');await load('vitrine.js?v=28');VITRINE.go(f)}catch{}};
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=30;
+const VER=31;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Entre téléphones ----------
@@ -560,8 +560,18 @@ async function host(solo){
 }
 
 /* ---------- Démarrage ---------- */
+// petit drapeau à damier tenu par un manche court ; il ne s'anime que lorsqu'il est visible
+function fanion(gauche){const cv=document.createElement('canvas'),k=Math.min(3,devicePixelRatio||1)*1.3,W=74,H=84,x=cv.getContext('2d');cv.width=W*k;cv.height=H*k;cv.className='fanion'+(gauche?' g':'');cv.setAttribute('aria-hidden','true');let raf=0;
+  const trace=t=>{x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W,H);x.translate(9,80);x.rotate(.17+Math.sin(t*1.9)*.055);x.lineCap='round';
+    x.strokeStyle='#14133a';x.lineWidth=6.4;x.beginPath();x.moveTo(0,0);x.lineTo(0,-66);x.stroke();x.strokeStyle='#d99a55';x.lineWidth=3.6;x.stroke();x.strokeStyle='#ff6b57';x.lineWidth=5;x.beginPath();x.moveTo(0,-2);x.lineTo(0,-15);x.stroke();x.fillStyle='#ffd45c';x.beginPath();x.arc(0,-68,3.6,0,7);x.fill();
+    const C=6,N=4,w=48,h=33,f=t*6.2,P=(u,v)=>[1.5+u*w+Math.cos(u*6.2-f)*1.1*u,-64+v*h+Math.sin(u*6.2-f)*4.4*Math.min(1,u*1.7)+u*3],n=24,tour=()=>{x.beginPath();for(let i=0;i<=n;i++)x.lineTo(...P(i/n,0));for(let i=n;i>=0;i--)x.lineTo(...P(i/n,1));x.closePath()};
+    tour();x.fillStyle='#fff';x.fill();x.fillStyle='#16151f';x.beginPath();for(let c=0;c<C;c++)for(let l=0;l<N;l++)if((c+l)%2===0){for(let q=0;q<=4;q++){const p=P((c+q/4)/C,l/N);q?x.lineTo(...p):x.moveTo(...p)}for(let q=4;q>=0;q--)x.lineTo(...P((c+q/4)/C,(l+1)/N));x.closePath()}x.fill();
+    for(let i=0;i<n;i++){const o=Math.cos((i+.5)/n*6.2-f);x.fillStyle=o>0?`rgba(24,20,70,${(o*.3).toFixed(2)})`:`rgba(255,255,255,${(-o*.22).toFixed(2)})`;x.beginPath();x.moveTo(...P(i/n,0));x.lineTo(...P((i+1)/n,0));x.lineTo(...P((i+1)/n,1));x.lineTo(...P(i/n,1));x.fill()}
+    tour();x.lineJoin='round';x.lineWidth=1.6;x.strokeStyle='#14133a';x.stroke()};
+  const pas=n=>{raf=requestAnimationFrame(pas);trace(n/1000+(gauche?.5:0))};trace(.4);
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)new IntersectionObserver(e=>{const v=e[e.length-1].isIntersecting;if(v&&!raf)raf=requestAnimationFrame(pas);else if(!v&&raf){cancelAnimationFrame(raf);raf=0}}).observe(cv);return cv}
 // titre : chaque lettre a sa couleur, ondule, et un reflet la traverse
-for(const h of document.querySelectorAll('h1')){const t=h.textContent;h.textContent='';h.className='titre';h.setAttribute('aria-label',t);let i=0;for(const m of t.split(' ')){const w=document.createElement('span');w.className='mot';w.setAttribute('aria-hidden','true');for(const l of m){const e=document.createElement('i');e.textContent=e.dataset.l=l;e.style.setProperty('--i',i);e.style.color=['#ff6b57','#ffb02e','#ffe14a','#4fe08a','#45b8ff','#a98bff','#ff86c8'][i%7];i++;w.append(e)}h.append(w,' ')}}
+for(const h of document.querySelectorAll('h1')){const t=h.textContent;h.textContent='';h.className='titre';h.setAttribute('aria-label',t);let i=0;const tx=document.createElement('span');tx.className='lettres';for(const m of t.split(' ')){const w=document.createElement('span');w.className='mot';w.setAttribute('aria-hidden','true');for(const l of m){const e=document.createElement('i');e.textContent=e.dataset.l=l;e.style.setProperty('--i',i);e.style.color=['#ff6b57','#ffb02e','#ffe14a','#4fe08a','#45b8ff','#a98bff','#ff86c8'][i%7];i++;w.append(e)}tx.append(w,' ')}h.append(fanion(1),tx,fanion(0))}
 if(location.hostname.endsWith('.netlify.app'))document.documentElement.classList.add('badge');
 verif();addEventListener('pageshow',e=>{if(e.persisted)verif()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('host').hidden)verif()});
 const hash=location.hash.slice(1).toLowerCase(),phone=matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<600;
