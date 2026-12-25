@@ -5,6 +5,11 @@ const LOCAL=window.LOCAL_SERVER||null,$=i=>document.getElementById(i);
 const COL=['#ff5a4e','#35a7ff','#ffe14a','#52d273','#ff9c3a','#c58bff','#ff8fc7','#f4f4f4'];
 const BOTN=['Zélie','Turbo','Marcel','Pixel','Gaston','Olga','Bidule','Nino'];
 const load=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>no(new Error(f));document.head.append(s)});
+/* ---------- Version ----------
+   Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
+const VER=20;
+function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
+const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Réseau ----------
    Trois liaisons, même interface : salon Claude, serveur Wi-Fi (serveur.py), ou site web (PeerJS, liaison directe entre appareils). */
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
@@ -42,8 +47,8 @@ async function connect(role,onPeer,onState,code){ // onPeer(id, présence ou nul
 
 /* billet de voyage d'un circuit : photo, talon perforé, nom et ambiance */
 function billet(t,i){const b=document.createElement('button'),im=new Image,d=document.createElement('div'),n=document.createElement('b'),p=document.createElement('small');b.className='bil';im.src='thumbs/t'+i+'.jpg';im.alt='';n.textContent=t.n;p.textContent=t.grip<.6?'Ça glisse beaucoup':t.grip<.95?'Ça glisse un peu':'Bonne adhérence';d.append(n,p);b.append(im,d);return b}
-const QUAL=[['Vitesse max','file en ligne droite'],['Accélération','repart vite'],['Virages','tourne serré sans ralentir'],['Facilité','pardonne les erreurs']];
-const barres=v=>{const d=document.createElement('div');d.className='jau';QUAL.forEach(([t,x],i)=>{const q=document.createElement('div'),a=document.createElement('b'),e=document.createElement('em'),g=document.createElement('span'),n=v.bar[i];a.textContent=t;e.textContent=x;g.className=n>=8?'fort':n<=5?'bas':'';g.setAttribute('role','img');g.setAttribute('aria-label',n+' sur 10');for(let k=0;k<10;k++){const u=document.createElement('i');if(k<n)u.className='on';g.append(u)}q.append(a,e,g);d.append(q)});const p=document.createElement('p');p.textContent='Pour qui ? '+v.pour;d.append(p);return d};
+const QUAL=['Vitesse','Accélération','Virages','Facilité'];
+const barres=v=>{const d=document.createElement('div');d.className='jau';QUAL.forEach((t,i)=>{const q=document.createElement('div'),a=document.createElement('b'),g=document.createElement('span'),n=v.bar[i];a.textContent=t;g.className=n>=3?'fort':n===1?'bas':'';g.setAttribute('role','img');g.setAttribute('aria-label',n+' sur 4');for(let k=0;k<4;k++){const u=document.createElement('i');if(k<n)u.className='on';g.append(u)}q.append(a,g);d.append(q)});return d};
 /* ---------- Manette ----------
    Le premier téléphone connecté règle la partie ; les autres n'ont que leurs boutons de conduite. */
 /* Safari sur iPhone zoome quand on tape vite ou à deux pouces, et le zoom avale ensuite les appuis. On neutralise tous ces gestes. */
@@ -68,7 +73,7 @@ function pad(code){
   $('nm').value=String(me.n||'').slice(0,10);
   if(WEB){$('codr').hidden=false;$('autres').hidden=false;if(!code)try{code=sessionStorage.getItem('vg-salle')||''}catch{}$('codei').value=code||''}
   let relie=0;
-  let sq=Date.now()%1e9;const push=()=>joined&&send({q:++sq,r:'pad',id:pid,n:$('nm').value.trim(),s:inp.s,g:inp.g,b:inp.b,k:cmd,rs,cf,cn,rd,...(auto_?{v:auto_[0],co:auto_[1]}:{})});
+  let sq=Date.now()%1e9;const push=()=>joined&&send({q:++sq,r:'pad',id:pid,n:$('nm').value.trim(),s:inp.s,g:inp.g,b:inp.b,k:cmd,rs,cf,cn,rd,ver:VER,...(auto_?{v:auto_[0],co:auto_[1]}:{})});
   const act=a=>{cmd=(Math.floor(cmd/10)+1)*10+a;push()};
   /* panneau de réglages du premier connecté : envoie toujours l'état complet, donc rien ne se perd */
   const set=(k,v)=>{if(!cf)return;cf={...cf,[k]:v};cn++;edited=Date.now();push();paint()};
@@ -85,14 +90,17 @@ function pad(code){
   const prendre=(m,c)=>{auto_=[m,c];chx=Date.now();rd=0;store.set('vg-me',JSON.stringify({n:$('nm').value.trim(),a:auto_}));push();voir();try{navigator.vibrate?.(8)}catch{}};
   VEH.forEach((v,m)=>{const b=document.createElement('button'),i=new Image,t=document.createElement('b');i.alt='';t.textContent=v.n;b.append(i,t);b.onclick=()=>prendre(m,auto_?.[1]??0);$('gl').append(b)});
   COL.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',COULEURS[i]);b.onclick=()=>prendre(auto_?.[0]??0,i);$('gc').append(b)});
-  $('gok').onclick=()=>{rd=gi;push();voir()};
-  let vuM=-1;function voir(g){if(!auto_)return;const [m,c]=auto_,v=VEH[m];const u='autos/'+m+c+'.webp';if($('gi').getAttribute('src')!==u)$('gi').src=u;$('gn').textContent=v.n;$('gt').textContent=v.s;if(vuM!==m){vuM=m;$('gb').textContent='';$('gb').append(barres(v))}
-    [...$('gl').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===m);const u='autos/'+i+c+'.webp',q=b.firstChild;if(q.getAttribute('src')!==u)q.src=u});[...$('gc').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===c);b.disabled=i!==c&&pris.includes(i)});$('gok').textContent=rd&&rd===gi?'Prêt ✓ On attend les autres':'Je prends celle-ci';$('gok').disabled=!!rd&&rd===gi}
+  $('gok').onclick=()=>{rd=gi;push();voir()};$('ggo').onclick=()=>act(2);
+  // appui direct : Safari avale parfois le premier « clic » ; on réagit au doigt levé, sauf si on faisait défiler
+  {let b=null,x=0,y=0;const P=$('pad'),bt=e=>{const q=e.target.closest('button');return q&&!q.closest('#top')?q:null};P.addEventListener('touchstart',e=>{const t=e.changedTouches[0];b=e.touches.length===1?bt(e):null;x=t.clientX;y=t.clientY},{passive:true});
+    P.addEventListener('touchend',e=>{const t=e.changedTouches[0],q=b;b=null;if(!q||q.disabled||Math.hypot(t.clientX-x,t.clientY-y)>14||!e.cancelable)return;e.preventDefault();document.activeElement?.blur?.();q.click()},{passive:false})}
+  let vuM=-1,chefG=false;function voir(){if(!auto_)return;const [m,c]=auto_,v=VEH[m];const u='autos/'+m+c+'.webp';if($('gi').getAttribute('src')!==u)$('gi').src=u;$('gn').textContent=v.n;$('gt').textContent=v.s;if(vuM!==m){vuM=m;$('gb').textContent='';$('gb').append(barres(v))}
+    [...$('gl').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===m);const u='autos/'+i+c+'.webp',q=b.firstChild;if(q.getAttribute('src')!==u)q.src=u});[...$('gc').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===c);b.disabled=i!==c&&pris.includes(i)});$('gok').textContent=rd&&rd===gi?'Prêt ✓':'Choisir';$('gok').disabled=!!rd&&rd===gi;$('ggo').hidden=!(chefG&&rd&&rd===gi)}
   const status=()=>{
     const h=[...hosts.values()].sort((a,b)=>b.t-a.t)[0],info=t=>{$('info').textContent=t};
     $('st').textContent=on===null?"Connexion impossible ici. Utilisez le lien partagé avec votre compte Claude, ou la version Wi-Fi.":!on?'Connexion…':h?'Grand écran trouvé.':'En attente du grand écran…';
     const x=h&&h.s?.[pid],chef=!!(h&&x&&h.ld===pid),lob=h?.ph==='lobby',end=h?.ph==='end',run=!!h&&!lob&&!end,ok=!!(on&&h);
-    $('chef').hidden=!(ok&&chef&&lob);$('suite').hidden=!(ok&&chef&&end);const gar=h?.ph==='garage',gv=!!(ok&&x&&(gar||lob&&!chef));if(h){gi=h.gi|0;pris=(h.tk||[]).filter(c=>c!==x?.[2])}if(x&&x.length>5&&(!auto_||Date.now()-chx>1200&&(auto_[0]!==x[5]||auto_[1]!==x[2]))){if(!auto_||lob||gar)auto_=[x[5],x[2]]}
+    $('chef').hidden=!(ok&&chef&&lob);$('suite').hidden=!(ok&&chef&&end);const gar=h?.ph==='garage',gv=!!(ok&&x&&(gar||lob&&!chef));chefG=chef;if(h?.ver)majPage(h.ver);if(gv&&auto_&&auto_[0]!==x[5]&&Date.now()-chx<4000)push();if(h){gi=h.gi|0;pris=(h.tk||[]).filter(c=>c!==x?.[2])}if(x&&x.length>5&&(!auto_||Date.now()-chx>4000&&(auto_[0]!==x[5]||auto_[1]!==x[2]))){if(!auto_||lob||gar)auto_=[x[5],x[2]]}
     $('gars').hidden=!gv;if(gv){$('gok').hidden=!gar;voir()}const drive=$('chef').hidden&&$('suite').hidden&&!gv;$('two').hidden=!drive||!auto;if($('two').hidden&&inp.s&&auto){ordre=[];gd(0)}$('zones').hidden=!drive||auto;
     $('pe').hidden=!(ok&&lob);$('pr').hidden=!(ok&&x&&h.ph==='race'&&!x[3]);$('two').classList.toggle('attend',!!gar);$('pq').hidden=!(ok&&chef&&run);if(!run)quit=0;if(!quit)$('pq').textContent='Quitter';
     if(!ok)return info(on===null?'Hors ligne':on?'Écran introuvable':'Connexion…');
@@ -102,7 +110,7 @@ function pad(code){
     room8=Math.max(0,8-(h.nb|0));if(h.cf&&Date.now()-edited>900){cf={...h.cf};}if(chef&&lob)paint();
     if(end)$('sn').textContent=h.fi?'Nouvelle partie':'Manche suivante ('+(h.n+1)+' sur '+h.mn+')';
     if(end&&x){const e=n=>n+(n===1?'er':'e'),tot=1+Object.values(h.s).filter(q=>q[4]>x[4]).length;$('sbil').textContent=h.fi&&h.mn>1?(tot<=3?'Bravo, vous êtes sur le podium final : ':'Partie terminée, vous êtes ')+e(tot)+' avec '+x[4]+' points.':(x[0]===1?'Bravo, vous gagnez la manche !':'Vous finissez '+e(x[0])+'.')+' '+x[4]+' points au total.'}
-    info(!x?(h.nb>=8?'Partie complète (8 joueurs)':lob?'Connexion à la partie…':'Vous entrez à la prochaine course'):gar?'Votre voiture · '+(h.gt||0)+' s':chef&&lob?'Vous réglez la partie':lob?(h.ln?h.ln+' règle la partie':'Prêt'):end&&h.fi&&h.mn>1?'Partie terminée':end?x[0]+(x[0]===1?'er':'e')+(chef?'':' · '+(h.ln||'')+' choisit la suite'):h.ph==='count'?'Prêt ?':x[0]+(x[0]===1?'er':'e')+(x[3]?' à l’arrivée':h.mo==='C'?'':' · '+Math.max(1,x[1])+'/'+h.l))};
+    info(!x?(h.nb>=8?'Partie complète (8 joueurs)':lob?'Connexion à la partie…':'Vous entrez à la prochaine course'):gar?'Votre voiture':chef&&lob?'Vous réglez la partie':lob?(h.ln?h.ln+' règle la partie':'Prêt'):end&&h.fi&&h.mn>1?'Partie terminée':end?x[0]+(x[0]===1?'er':'e')+(chef?'':' · '+(h.ln||'')+' choisit la suite'):h.ph==='count'?'Prêt ?':x[0]+(x[0]===1?'er':'e')+(x[3]?' à l’arrivée':h.mo==='C'?'':' · '+Math.max(1,x[1])+'/'+h.l))};
   const relier=()=>{if(relie)return;relie=1;connect('pad',(id,p)=>{if(p&&p.r==='host')hosts.set(id,p);else hosts.delete(id);status()},s=>{if(s==='code'){relie=0;joined=false;on=false;try{sessionStorage.removeItem('vg-salle')}catch{}$('form').hidden=false;$('play').hidden=true;$('st').textContent='Aucune partie avec ce code. Vérifiez les 4 chiffres affichés sur la télé.';$('codei').value='';$('codei').focus();return}on=s;status()},code).then(f=>{send=f;push()});};
   if(!WEB)relier();
   const awake=()=>{try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}};
@@ -347,19 +355,18 @@ async function host(solo){
   const nextView=()=>{S.view=S.view?0:1;store.set('vg-view',S.view);sync()};const nextCam=()=>{S.cam=(S.cam+1)%3;sync()};
   // une partie = plusieurs manches ; les points s'additionnent jusqu'au podium final
   const coupeFinie=()=>S.n>=S.man;
-  function tell(){const s={};rank().forEach((c,i)=>{if(!c.bot)s[c.key]=[i+1,Math.min(S.laps,c.maxLap+1),c.p.c,c.fin!=null?1:0,S.champ.get(c.key)||0,c.p.m]});const L=leader();send({r:'host',t:born,gi:S.gi||0,gt:S.ph==='garage'?Math.ceil(S.gt):0,tk:active().map(p=>p.c),ld:L?L.key:'',ln:L?L.n:'',nb:active().length,n:S.n,mn:S.man,fi:coupeFinie()?1:0,cf:{tr:S.tr,mode:S.mode,man:S.man,laps:S.laps,bots:S.bots,view:S.view,cam:S.cam,split:S.split,auto:S.auto,mus:S.mus,sel:S.sel,pick:S.pick},au:S.auto,ph:S.ph,mo:S.mode,l:S.laps,tn:T?T.n:'',s})}
+  function tell(){const s={};rank().forEach((c,i)=>{if(!c.bot)s[c.key]=[i+1,Math.min(S.laps,c.maxLap+1),c.p.c,c.fin!=null?1:0,S.champ.get(c.key)||0,c.p.m]});const L=leader();send({r:'host',t:born,gi:S.gi||0,ver:VER,tk:active().map(p=>p.c),ld:L?L.key:'',ln:L?L.n:'',nb:active().length,n:S.n,mn:S.man,fi:coupeFinie()?1:0,cf:{tr:S.tr,mode:S.mode,man:S.man,laps:S.laps,bots:S.bots,view:S.view,cam:S.cam,split:S.split,auto:S.auto,mus:S.mus,sel:S.sel,pick:S.pick},au:S.auto,ph:S.ph,mo:S.mode,l:S.laps,tn:T?T.n:'',s})}
   /* déroulé */
   function lobby(garde){finPodium();clearTimeout(S.tm);if(garde!==1||coupeFinie()){S.n=0;S.champ.clear()}S.cam=2;S.ph='lobby';garage();S.t=0;S.first=0;$('host').classList.remove('race');$('hud').hidden=true;$('res').hidden=true;$('name').hidden=false;$('msg').textContent='';$('spd').textContent='';for(const [k,p] of players)if(p.gone)players.delete(k);sync();layout();spawn();views=[];tell()}
   /* garage : avant chaque manche, chacun choisit sa voiture et sa couleur ; départ quand tout le monde est prêt, ou à la fin du décompte */
-  const DUREE=25;
   function start(){if(['garage','count','race'].includes(S.ph))return;if(!Wd||loading){pend=1;return}if(solo&&!players.size)local('touch','Moi');
-    if(coupeFinie()){S.n=0;S.champ.clear()}clearTimeout(S.tm);S.sel=0;finPodium();if(!active().length)return depart();S.ph='garage';S.gi=(S.gi||0)+1;S.gt=DUREE;for(const p of players.values())p.ok=0;$('host').classList.add('race');$('hud').hidden=true;$('res').hidden=true;$('name').hidden=true;$('msg').textContent='';$('spd').textContent='';layout();spawn();views=[];garage();tell()}
+    if(coupeFinie()){S.n=0;S.champ.clear()}clearTimeout(S.tm);S.sel=0;finPodium();if(!active().length)return depart();S.ph='garage';S.gi=Date.now()%2e9|0;for(const p of players.values())p.ok=0;$('host').classList.add('race');$('hud').hidden=true;$('res').hidden=true;$('name').hidden=true;$('msg').textContent='';$('spd').textContent='';layout();spawn();views=[];garage();tell()}
   const change=(p,m,c)=>{m=clamp(m|0,0,3);c=freeCol(clamp(c|0,0,7),p.key);if(!['lobby','garage'].includes(S.ph)||m===p.m&&c===p.c)return;p.m=m;p.c=c;const q=cars.find(q=>q.p===p);if(q){q.m=m;q.c=c;dress(q)}sync();garage()};
   const cartes=VEH.map((v,m)=>{const b=document.createElement('button'),im=new Image,h=document.createElement('b'),t=document.createElement('small'),d=document.createElement('div');b.className='veh';h.textContent=v.n;t.textContent=v.s;d.className='qui';b.append(im,h,t,barres(v),d);b.onclick=()=>{const p=sansTel();if(p)change(p,m,p.c)};$('garl').append(b);return{b,im,d}});
   const sansTel=()=>[...players.values()].filter(p=>!p.tel).pop();
   COL.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',COULEURS[i]);b.onclick=()=>{const p=sansTel();if(p)change(p,p.m,i)};$('garc').append(b)});$('garo').onclick=()=>{if(S.ph==='garage')depart()};
   function garage(){const on=S.ph==='garage';$('gar').hidden=!on;if(!on)return;const A=active(),L=sansTel(),tel=A.some(p=>p.tel);$('garo').hidden=tel;$('garc').hidden=!L;$('gart').hidden=!tel;
-    cartes.forEach((k,m)=>{const Q=A.filter(p=>p.m===m),u='autos/'+m+(Q[0]?.c??[0,1,2,7][m])+'.webp';if(k.u!==u)k.im.src=k.u=u;k.d.textContent='';for(const p of Q){const e=document.createElement('span');e.style.background=COL[p.c];e.textContent=p.n+(p.ok?' ✓':'');k.d.append(e)}k.b.setAttribute('aria-pressed',!!L&&L.m===m)});
+    cartes.forEach((k,m)=>{const Q=A.filter(p=>p.m===m),u='autos/'+m+(Q[0]?.c??[0,1,2,7][m])+'.webp';if(k.u!==u)k.im.src=k.u=u;k.d.textContent='';for(const p of Q){const e=document.createElement('span');e.style.background=COL[p.c];e.textContent=p.n+(p.ok?' ✓':p.tel&&p.vieux?' : rechargez la page du téléphone':'');k.d.append(e)}k.b.setAttribute('aria-pressed',!!L&&L.m===m)});
     [...$('garc').children].forEach((b,i)=>{b.setAttribute('aria-pressed',!!L&&L.c===i);b.disabled=!!L&&A.some(p=>p!==L&&p.c===i)})}
   function depart(){if(S.ph==='count'||S.ph==='race')return;finPodium();S.ph='count';garage();S.cd=4.2;S.t=0;S.first=0;S.last=9;hudKey='';$('host').classList.add('race');$('hud').hidden=false;$('res').hidden=true;$('name').hidden=true;layout();spawn();views=[];tell()}
   const finPodium=()=>{if(S.pod){S.pod.dispose();S.pod=null}$('podt').hidden=true;$('host').classList.remove('fini')};
@@ -416,10 +423,11 @@ async function host(solo){
     if(q.n!==n){q.n=n;for(const x of cars)if(x.p===q){x.n=n;dress(x)}sync()}
     peerKey.set(id,k);if(p.q){const e=(q.lq||0)-p.q;if(e>0&&e<5e4)return;q.lq=p.q} // message arrivé en retard : on garde le plus récent
     q.s=clamp(+p.s||0,-1,1);q.g=p.g?1:0;q.b=p.b?1:0;
+    if(q.vieux!==!(p.ver>=VER)){q.vieux=!(p.ver>=VER);garage()}
     if(Number.isInteger(p.v)&&Number.isInteger(p.co)&&(p.v!==q.m||p.co!==q.c))change(q,p.v,p.co);if(S.ph==='garage'&&p.rd===S.gi&&!q.ok){q.ok=1;beep(780,.09,.08,'triangle');garage();tell()}
     const o=cmds.get(k),cm=p.k|0;cmds.set(k,cm);const nr=p.rs|0;if(q.rs===undefined)q.rs=nr;else if(nr!==q.rs){q.rs=nr;replace(q)}
     if(leader()!==q)return;if(p.cf&&typeof p.cf==='object'&&(p.cn|0)!==(q.cn|0)){q.cn=p.cn|0;apply(p.cf)}
-    if(o!==undefined&&cm!==o){const a=cm%10;if(a===2){if(S.ph==='lobby')start();else if(S.ph==='end')nextT()}if(a===3&&S.ph==='end')start();if(a===4&&S.ph!=='lobby')lobby();if(a===5&&S.ph==='end'){lobby(1);choix(1)}}
+    if(o!==undefined&&cm!==o){const a=cm%10;if(a===2){if(S.ph==='lobby')start();else if(S.ph==='garage')depart();else if(S.ph==='end')nextT()}if(a===3&&S.ph==='end')start();if(a===4&&S.ph!=='lobby')lobby();if(a===5&&S.ph==='end'){lobby(1);choix(1)}}
   }
   function showQR(link,txt){$('addr').textContent=txt;if(!link||!window.qrcode)return;const q=qrcode(0,'M');q.addData(link);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}
   if(LOCAL)showQR(LOCAL+'/manette',(LOCAL+'/manette').replace('http://',''));else if(CLAUDE)showQR(SHARE+'#manette','');else $('how').textContent='Ouverture du salon…';
@@ -432,7 +440,7 @@ async function host(solo){
   let last=performance.now(),rest=0,tick=0,avg=.016,settle=0;
   function frame(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;
     if(raw<.25&&Wd&&document.visibilityState==='visible'){avg+=(raw-avg)*.02;if((settle+=raw)>1.6&&avg>.0205&&q2>.5){q2=q2>.9?.84:q2>.8?.7:.55;gl.shadowMap.autoUpdate=!low&&q2>.6;store.set('vg-q',q2);settle=0;layout()}} // allège l'image sur un appareil lent
-    if(S.ph==='garage'){S.gt-=raw<1?raw:0;const A=active().filter(p=>p.tel),n=Math.max(0,Math.ceil(S.gt));if($('gart').textContent!==String(n))$('gart').textContent=n;if(A.length&&(S.gt<=0||A.every(p=>p.ok)))depart()}
+    if(S.ph==='garage'){const A=active().filter(p=>p.tel&&!p.vieux),n=A.filter(p=>p.ok).length,t=n+' / '+A.length+' prêts';if($('gart').textContent!==t)$('gart').textContent=t;if(A.length&&n===A.length)depart()}
     if(S.ph==='count'){S.cd-=dt;const n=Math.min(3,Math.ceil(S.cd-.6));if(n!==S.last){S.last=n;$('msg').textContent=n>0?n:'Partez !';beep(n>0?440:880,n>0?.15:.5,.15)}if(S.cd<=.6){S.ph='race';tell();setTimeout(()=>{if(S.ph==='race')$('msg').textContent=''},800)}}
     if(Wd){rest+=dt;while(rest>=1/120){rest-=1/120;if(S.ph!=='count')S.t+=1/120;step(1/120)}mix=rest*120;gather(dt)}
     if(S.ph==='race'){if(S.mode==='C'?S.t>150:cars.every(c=>c.fin!=null)||S.first&&(S.t-S.first>30||cars.filter(c=>!c.bot&&!c.p.gone).every(c=>c.fin!=null)&&cars.some(c=>!c.bot)&&S.t-S.first>3))finish()}
@@ -444,6 +452,7 @@ async function host(solo){
 
 /* ---------- Démarrage ---------- */
 if(location.hostname.endsWith('.netlify.app'))document.documentElement.classList.add('badge');
+verif();addEventListener('pageshow',e=>{if(e.persisted)verif()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('host').hidden)verif()});
 const hash=location.hash.slice(1).toLowerCase(),phone=matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<600;
 $('asPad').onclick=()=>pad();$('asSolo').onclick=()=>host(true);$('asHost').onclick=$('gHost').onclick=()=>host(false);$('gSolo').onclick=()=>{$('pad').hidden=true;host(true)};$('gHost').onclick=()=>{$('pad').hidden=true;host(false)};
 if(hash==='manette'&&!WEB||location.pathname.endsWith('/manette'))pad();
