@@ -1,5 +1,7 @@
 # Virage Général
 
+Jouer : https://virage-general.github.io
+
 Jeu de course multijoueur en local : un grand écran, les téléphones servent de manettes.
 
 1. Ouvrir le site sur le grand écran : un code à 4 chiffres s'affiche.
