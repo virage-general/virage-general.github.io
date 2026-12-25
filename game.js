@@ -5,10 +5,10 @@ const LOCAL=window.LOCAL_SERVER||null,$=i=>document.getElementById(i);
 const COL=['#ff5a4e','#35a7ff','#ffe14a','#52d273','#ff9c3a','#c58bff','#ff8fc7','#f4f4f4'];
 const BOTN=['Zélie','Turbo','Marcel','Pixel','Gaston','Olga','Bidule','Nino'];
 const LD={},load=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>{delete LD[f];no(new Error(f))};document.head.append(s)})); // un fichier n'est jamais chargé deux fois
-const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=30');await load('vitrine.js?v=28');VITRINE.go(f)}catch{}};
+const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=32');await load('vitrine.js?v=28');VITRINE.go(f)}catch{}};
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=31;
+const VER=32;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Entre téléphones ----------
@@ -105,8 +105,8 @@ function pad(code,solo){
   // appui direct : Safari avale parfois le premier « clic » ; on réagit au doigt levé, sauf si on faisait défiler
   {let b=null,x=0,y=0;const P=$('pad'),bt=e=>{const q=e.target.closest('button');return q&&!q.closest('#top')?q:null};P.addEventListener('touchstart',e=>{const t=e.changedTouches[0];b=e.touches.length===1?bt(e):null;x=t.clientX;y=t.clientY},{passive:true});
     P.addEventListener('touchend',e=>{const t=e.changedTouches[0],q=b;b=null;if(!q||q.disabled||Math.hypot(t.clientX-x,t.clientY-y)>14||!e.cancelable)return;e.preventDefault();document.activeElement?.blur?.();q.click()},{passive:false})}
-  let vuM=-1,chefG=false;function voir(){if(!auto_)return;const [m,c]=auto_,v=VEH[m];const u='autos/'+m+c+'.webp?v=30';if($('gi').getAttribute('src')!==u)$('gi').src=u;$('gn').textContent=v.n;$('gt').textContent=v.s;if(vuM!==m){vuM=m;$('gb').textContent='';$('gb').append(barres(v))}
-    [...$('gl').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===m);const u='autos/'+i+c+'.webp?v=30',q=b.firstChild;if(q.getAttribute('src')!==u)q.src=u});[...$('gc').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===c);b.disabled=i!==c&&pris.includes(i)});$('gok').textContent=rd&&rd===gi?'Prêt ✓':'Choisir';$('gok').disabled=!!rd&&rd===gi;$('ggo').hidden=!(chefG&&rd&&rd===gi)}
+  let vuM=-1,chefG=false;function voir(){if(!auto_)return;const [m,c]=auto_,v=VEH[m];const u='autos/'+m+c+'.webp?v=32';if($('gi').getAttribute('src')!==u)$('gi').src=u;$('gn').textContent=v.n;$('gt').textContent=v.s;if(vuM!==m){vuM=m;$('gb').textContent='';$('gb').append(barres(v))}
+    [...$('gl').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===m);const u='autos/'+i+c+'.webp?v=32',q=b.firstChild;if(q.getAttribute('src')!==u)q.src=u});[...$('gc').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===c);b.disabled=i!==c&&pris.includes(i)});$('gok').textContent=rd&&rd===gi?'Prêt ✓':'Choisir';$('gok').disabled=!!rd&&rd===gi;$('ggo').hidden=!(chefG&&rd&&rd===gi)}
   const recu=(id,p)=>{ // message de l'écran ou du téléphone créateur
     if(!p){hosts.delete(id);return status()}if(p.r==='f'){TEL?.f?.(p);return}if(p.r!=='host'){hosts.delete(id);return status()}
     const o=hosts.get(id);if(o&&o.t===p.t&&p.hq<o.hq)return;hosts.set(id,p);if(p.tel&&!TEL){TEL={role:'cli',id:pid,inp};host(0)}status();TEL?.recv?.(p)};
@@ -176,7 +176,7 @@ async function host(solo){
   sansZoom($('wrap'),'button,#res,#card');
   $('choose').hidden=true;$('host').hidden=false;$('load').hidden=false;
   const low=solo||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
-  try{await load('three.min.js');await load('monde.js?v=30');if(!window.buildPodium)await load('podium.js');if(!window.MUS)await load('musique.js');if(!window.MOT)await load('moteurs.js?v=28')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
+  try{await load('three.min.js');await load('monde.js?v=32');if(!window.buildPodium)await load('podium.js');if(!window.MUS)await load('musique.js');if(!window.MOT)await load('moteurs.js?v=28')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
   const cv=$('cv');let gl;
   try{gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch{$('load').textContent='Ce navigateur ne peut pas afficher la 3D. Essayez avec Chrome ou Safari à jour.';return}
   gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFShadowMap;gl.setScissorTest(true);
@@ -467,7 +467,7 @@ async function host(solo){
   const sansTel=()=>[...players.values()].filter(p=>!p.tel).pop();
   COL.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',COULEURS[i]);b.onclick=()=>{const p=sansTel();if(p)change(p,p.m,i)};$('garc').append(b)});$('garo').onclick=()=>{if(S.ph==='garage')depart()};
   function garage(){const on=S.ph==='garage'&&!TEL,av=$('gar').hidden;$('gar').hidden=!on;if(!on)return;if(av)vitrine(()=>$('gar').hidden?[]:cartes.map((k,m)=>({cv:k.c3,m,c:k.c})));const A=active(),L=sansTel(),tel=A.some(p=>p.tel);$('garo').hidden=tel;$('garc').hidden=!L;$('gart').hidden=!tel;
-    cartes.forEach((k,m)=>{const Q=A.filter(p=>p.m===m),u='autos/'+m+(Q[0]?.c??[0,1,2,7][m])+'.webp?v=30';if(k.u!==u)k.im.src=k.u=u;k.c=Q[0]?.c??[0,1,2,7][m];k.d.textContent='';for(const p of Q){const e=document.createElement('span');e.style.background=COL[p.c];e.textContent=p.n+(p.ok?' ✓':p.tel&&p.vieux?' : rechargez la page du téléphone':'');k.d.append(e)}k.b.setAttribute('aria-pressed',!!L&&L.m===m)});
+    cartes.forEach((k,m)=>{const Q=A.filter(p=>p.m===m),u='autos/'+m+(Q[0]?.c??[0,1,2,7][m])+'.webp?v=32';if(k.u!==u)k.im.src=k.u=u;k.c=Q[0]?.c??[0,1,2,7][m];k.d.textContent='';for(const p of Q){const e=document.createElement('span');e.style.background=COL[p.c];e.textContent=p.n+(p.ok?' ✓':p.tel&&p.vieux?' : rechargez la page du téléphone':'');k.d.append(e)}k.b.setAttribute('aria-pressed',!!L&&L.m===m)});
     [...$('garc').children].forEach((b,i)=>{b.setAttribute('aria-pressed',!!L&&L.c===i);b.disabled=!!L&&A.some(p=>p!==L&&p.c===i)})}
   function depart(){if(S.ph==='count'||S.ph==='race')return;finPodium();S.ph='count';garage();S.cd=3.3;feux(0);S.t=0;S.first=0;S.last=9;hudKey='';$('host').classList.add('race');$('hud').hidden=false;$('res').hidden=true;$('name').hidden=true;layout();spawn();views=[];tell()}
   const finPodium=()=>{$('msg').className='big';if(S.pod){S.pod.dispose();S.pod=null}$('podt').hidden=true;$('host').classList.remove('fini')};
