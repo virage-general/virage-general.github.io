@@ -7,7 +7,7 @@ const BOTN=['Zélie','Turbo','Marcel','Pixel','Gaston','Olga','Bidule','Nino'];
 const load=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>no(new Error(f));document.head.append(s)});
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=21;
+const VER=22;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Réseau ----------
@@ -164,8 +164,10 @@ async function host(solo){
   const wake=()=>{try{if(!ac){ac=new AudioContext();MOT.init(ac)}ac.resume().catch(()=>{})}catch{}};
   addEventListener('pointerdown',wake);addEventListener('keydown',wake);if(!solo)wake();
   // musique du circuit : douce dans le salon, pleine en course, en retrait sur le podium
-  function musique(){const ok=ac&&ac.state==='running';$('sonb').hidden=!!ok||!(S.mus||S.snd);if(!ok||!T)return;MUS.jouer(ac,T.b);MUS.niveau(!S.mus?0:S.ph==='lobby'||S.ph==='garage'?.3:S.ph==='end'?.26:.5)}
+  function musique(){const ok=ac&&ac.state==='running';$('sonb').hidden=!!ok||!(S.mus||S.snd);if(!ok||!T)return;MUS.jouer(ac,T.b);MUS.niveau(!S.mus?0:S.ph==='lobby'||S.ph==='garage'?.3:S.ph==='end'?.26:S.ph==='count'?.12:.5)}
   // fanfare d'arrivée, dans la tonalité du morceau
+  // un son franc à chaque feu : claquement de relais puis note tenue, grave au rouge, aiguë et longue au vert
+  const sonFeu=v=>{beep(v?170:120,.05,.3,'square');const f=v?880:440,d=v?.95:.38;beep(f,d,.34,'triangle');beep(f,d,.13,'square');beep(f*2,d*.7,.1,'triangle')};
   const fanfare=()=>{const k=((MUS.M[T.b]?.k||60)%12)+60;[[0,0],[.14,4],[.28,7],[.42,12],[.74,7],[.9,12],[.9,16],[.9,19]].forEach(([d,n])=>setTimeout(()=>{if(S.ph==='end'){beep(440*Math.pow(2,(k+n-69)/12),d>.8?.9:.2,.09,'triangle');beep(440*Math.pow(2,(k+n-81)/12),d>.8?.8:.18,.05,'sawtooth')}},d*1000))};
 
   /* objets partagés : fumée, étincelles, traces, étiquettes */
@@ -337,7 +339,7 @@ async function host(solo){
       {const k=v.h/50,V=VUE[S.view],SP=Math.sin(V.p),CP=Math.cos(V.p),fait=[];for(const q of [...cars].sort((a,b)=>a.key<b.key?-1:1))if(q.tag){const X=q.rx*V.r[0]+q.rz*V.r[1],Y=-(q.rx*V.f[0]+q.rz*V.f[1])*SP+q.ry*CP,w=k*(.9+q.n.length*.42);let n=0;while(n<4&&fait.some(e=>Math.abs(e[0]-X)<(e[2]+w)/2&&Math.abs(e[1]-Y-n*k*.95)<k*.9))n++;fait.push([X,Y+n*k*.95,w]);const but=n*k*.95/CP;q.tl=(q.tl||0)+(but-(q.tl||0))*Math.min(1,dt*7);q.tag.scale.set(6.2*k,1.55*k,1);q.tag.position.y=3.1+k*.8+q.tl}}
       const pr=dpr;gl.setViewport(X/pr,Y/pr,W/pr,Q0/pr);gl.setScissor(X/pr+(X?1:0),Y/pr+(Y?1:0),W/pr-(X?1:0),Q0/pr-(Y?1:0));if(!gl.shadowMap.autoUpdate&&(pair^=1))gl.shadowMap.needsUpdate=true;gl.render(scene,v.cam)}
     // un moteur par joueur (quatre au plus), à la voix de sa voiture
-    if(ac){const L=[...new Set([...focus(),...H])].filter(c=>!c.p.gone).slice(0,4);MOT.maj(L.map(c=>({k:c.key,m:c.m,v:clamp(Math.abs(c.sp)/VEH[c.m].vmax,0,1.02),e:S.ph==='count'?(Math.sin(time*5+c.o)>.2?.8:.15):c.ef||0,g:clamp((c.slide-(c.m===1?3:7))/12,0,1)})),S.snd&&(S.ph==='race'||S.ph==='count'))}
+    if(ac){const L=[...new Set([...focus(),...H])].filter(c=>!c.p.gone).slice(0,4);MOT.maj(L.map(c=>({k:c.key,m:c.m,v:clamp(Math.abs(c.sp)/VEH[c.m].vmax,0,1.02),e:S.ph==='count'?(Math.sin(time*5+c.o)>.2?.35:.05):c.ef||0,g:clamp((c.slide-(c.m===1?3:7))/12,0,1)})),S.snd&&(S.ph==='race'||S.ph==='count'))}
   }
   function layout(){const r=$('wrap').getBoundingClientRect();if(!r.width||!r.height)return;dpr=Math.max(.6,Math.min(devicePixelRatio||1,2,Math.sqrt((low?.95e6:2.7e6)/(r.width*r.height)))*q2);gl.setPixelRatio(dpr);gl.setSize(r.width,r.height,false)}
   let q2=clamp(+store.get('vg-q')||1,.55,1); // niveau d'image retenu : pas de nouveau réglage, donc pas d'à-coup, à la partie suivante
@@ -347,7 +349,7 @@ async function host(solo){
   let hudKey='';
   function hud(){if(S.ph==='lobby'||S.ph==='garage')return;const R=rank(),rows=R.map((c,i)=>[c.c,i+1,c.n,S.mode==='C'?fmt(c.best):c.fin!=null?'arrivé':Math.max(1,Math.min(S.laps,c.maxLap+1))+'/'+S.laps,c.rec?1:0]);
     const left=S.mode==='C'?Math.max(0,150-S.t):S.first?Math.max(0,30-(S.t-S.first)):null,k=JSON.stringify(rows)+(left==null?'':Math.ceil(left))+S.view+'/'+S.cam+S.ph+S.split;
-    const F=focus();$('spd').textContent=F.length===1&&!F[0].bot&&S.ph==='race'?Math.round(Math.abs(F[0].sp)*5.2)+' km/h':'';
+    const F=focus();$('spd').textContent=F.length===1&&!F[0].bot&&S.ph==='race'?Math.round(Math.abs(F[0].sp)*3)+' km/h':'';
     if(k===hudKey)return;hudKey=k;const h=$('hud');h.textContent='';
     for(const r of rows){const d=document.createElement('div');d.className='p';const i=document.createElement('i');i.style.background=COL[r[0]];i.textContent=r[1];d.append(i,r[2]+' '+(r[4]?'record !':r[3]));h.append(d)}
     if(left!=null&&S.ph==='race'){const d=document.createElement('b');d.textContent=Math.ceil(left)+' s';h.append(d)}
@@ -443,7 +445,7 @@ async function host(solo){
   function frame(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;
     if(raw<.25&&Wd&&document.visibilityState==='visible'){avg+=(raw-avg)*.02;if((settle+=raw)>1.6&&avg>.0205&&q2>.5){q2=q2>.9?.84:q2>.8?.7:.55;gl.shadowMap.autoUpdate=!low&&q2>.6;store.set('vg-q',q2);settle=0;layout()}} // allège l'image sur un appareil lent
     if(S.ph==='garage'){const A=active().filter(p=>p.tel&&!p.vieux),n=A.filter(p=>p.ok).length,t=n+' / '+A.length+' prêts';if($('gart').textContent!==t)$('gart').textContent=t;if(A.length&&n===A.length)depart()}
-    if(S.ph==='count'){S.cd-=dt;const n=S.cd>2.6?0:S.cd>1.6?1:S.cd>.6?2:3;if(n!==S.last){S.last=n;feux(n);if(n)beep(n<3?392:784,n<3?.22:.7,.16)}if(n===3){S.ph='race';tell();setTimeout(()=>{if(S.ph==='race')feux(-1)},1300)}}
+    if(S.ph==='count'){S.cd-=dt;const n=S.cd>2.6?0:S.cd>1.6?1:S.cd>.6?2:3;if(n!==S.last){S.last=n;feux(n);if(n)sonFeu(n===3)}if(n===3){S.ph='race';tell();setTimeout(()=>{if(S.ph==='race')feux(-1)},1300)}}
     if(Wd){rest+=dt;while(rest>=1/120){rest-=1/120;if(S.ph!=='count')S.t+=1/120;step(1/120)}mix=rest*120;gather(dt)}
     if(S.ph==='race'){if(S.mode==='C'?S.t>150:cars.every(c=>c.fin!=null)||S.first&&(S.t-S.first>30||cars.filter(c=>!c.bot&&!c.p.gone).every(c=>c.fin!=null)&&cars.some(c=>!c.bot)&&S.t-S.first>3))finish()}
     if(!window.__pause)render(dt);if((tick+=dt)>.2){tick=0;hud();musique();if(T)tell()}requestAnimationFrame(frame)}

@@ -43,7 +43,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 #hud i{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font:800 14px Outfit,sans-serif;color:#1d1a2b}
 #hud .e{margin-left:auto;position:sticky;right:0;flex:none;display:flex;gap:6px;background:var(--ink);padding-left:6px}#hud button{background:#383349}
 #load{position:absolute;inset:0;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:28px;text-align:center;padding:20px}
-#spd{position:absolute;right:18px;bottom:14px;color:#fff;font-size:34px;-webkit-text-stroke:6px var(--ink);paint-order:stroke;pointer-events:none}
+#spd{position:absolute;right:18px;bottom:14px;color:#fff;font-size:clamp(14px,1.5vw,20px);-webkit-text-stroke:4px var(--ink);paint-order:stroke;pointer-events:none}
 #wrap{flex:1;position:relative;min-height:0;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #msg{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;font-size:clamp(60px,14vw,190px);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke}
@@ -145,8 +145,8 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 /* hébergement gratuit Netlify : une bande libre en bas pour son badge, qui ne recouvre plus aucun bouton */
 html.badge #pad{height:calc(100% - 62px)}
 /* feux de départ */
-#feux{position:absolute;left:50%;top:0;display:flex;gap:clamp(10px,1.6vw,26px);padding:clamp(12px,1.8vw,30px) clamp(16px,2.2vw,36px);background:#15131d;border-radius:0 0 26px 26px;box-shadow:inset 0 -5px 0 #2d2a3a;transform:translate(-50%,-115%);transition:transform .35s cubic-bezier(.2,.9,.3,1);pointer-events:none;z-index:2}#feux.la{transform:translate(-50%,0)}
-#feux i{width:clamp(54px,9vw,150px);aspect-ratio:1;border-radius:50%;background:#2b2836;border:clamp(4px,.5vw,8px) solid #3b3749}
+#feux{position:absolute;left:50%;top:0;display:flex;gap:clamp(6px,.9vw,15px);padding:clamp(7px,1vw,17px) clamp(10px,1.3vw,21px);background:#15131d;border-radius:0 0 16px 16px;box-shadow:inset 0 -5px 0 #2d2a3a;transform:translate(-50%,-115%);transition:transform .35s cubic-bezier(.2,.9,.3,1),opacity .25s;opacity:0;pointer-events:none;z-index:2}#feux.la{transform:translate(-50%,0);opacity:1}
+#feux i{width:clamp(30px,4.8vw,80px);aspect-ratio:1;border-radius:50%;background:#2b2836;border:clamp(2px,.3vw,5px) solid #3b3749}
 #feux.e1 i:nth-child(1),#feux.e2 i:nth-child(-n+2){background:radial-gradient(circle at 38% 32%,#ff9a8c,#f2231b 45%,#b00d0a);border-color:#ff5a4e}
 #feux.e3 i:nth-child(3){background:radial-gradient(circle at 38% 32%,#c9ffd2,#22d158 45%,#0d8a37);border-color:#6df08f}
 /* choix de la voiture : télé (#gar) et téléphone (#gars) */
@@ -182,6 +182,6 @@ html,body{overscroll-behavior:none}#wrap,#wrap canvas{touch-action:none}
 </div></main>
 
 <script src="qrcode.js"></script>
-<script src="circuits.js?v=21"></script>
-<script src="game.js?v=21"></script>
+<script src="circuits.js?v=22"></script>
+<script src="game.js?v=22"></script>
 </body></html>
