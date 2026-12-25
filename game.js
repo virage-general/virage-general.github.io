@@ -7,7 +7,7 @@ const BOTN=['Zélie','Turbo','Marcel','Pixel','Gaston','Olga','Bidule','Nino'];
 const load=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>no(new Error(f));document.head.append(s)});
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=22;
+const VER=23;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Réseau ----------
@@ -150,7 +150,7 @@ async function host(solo){
   sansZoom($('wrap'),'button,#res,#card');
   $('choose').hidden=true;$('host').hidden=false;$('load').hidden=false;
   const low=solo||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
-  try{if(!window.THREE)await load('three.min.js');if(!window.buildWorld)await load('monde.js?v=17');if(!window.buildPodium)await load('podium.js');if(!window.MUS)await load('musique.js');if(!window.MOT)await load('moteurs.js')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
+  try{if(!window.THREE)await load('three.min.js');if(!window.buildWorld)await load('monde.js?v=17');if(!window.buildPodium)await load('podium.js');if(!window.MUS)await load('musique.js');if(!window.MOT)await load('moteurs.js');if(!window.FETE)await load('fete.js?v=23')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
   const cv=$('cv');let gl;
   try{gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch{$('load').textContent='Ce navigateur ne peut pas afficher la 3D. Essayez avec Chrome ou Safari à jour.';return}
   gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFShadowMap;gl.setScissorTest(true);
@@ -373,8 +373,8 @@ async function host(solo){
     cartes.forEach((k,m)=>{const Q=A.filter(p=>p.m===m),u='autos/'+m+(Q[0]?.c??[0,1,2,7][m])+'.webp';if(k.u!==u)k.im.src=k.u=u;k.d.textContent='';for(const p of Q){const e=document.createElement('span');e.style.background=COL[p.c];e.textContent=p.n+(p.ok?' ✓':p.tel&&p.vieux?' : rechargez la page du téléphone':'');k.d.append(e)}k.b.setAttribute('aria-pressed',!!L&&L.m===m)});
     [...$('garc').children].forEach((b,i)=>{b.setAttribute('aria-pressed',!!L&&L.c===i);b.disabled=!!L&&A.some(p=>p!==L&&p.c===i)})}
   function depart(){if(S.ph==='count'||S.ph==='race')return;finPodium();S.ph='count';garage();S.cd=3.3;feux(0);S.t=0;S.first=0;S.last=9;hudKey='';$('host').classList.add('race');$('hud').hidden=false;$('res').hidden=true;$('name').hidden=true;layout();spawn();views=[];tell()}
-  const finPodium=()=>{if(S.pod){S.pod.dispose();S.pod=null}$('podt').hidden=true;$('host').classList.remove('fini')};
-  function finish(){S.ph='end';S.n++;const R=rank(),P=[10,8,6,5,4,3,2,1],C=S.mode==='C';$('msg').textContent='';const fini=coupeFinie();
+  const finPodium=()=>{FETE.stop();$('msg').className='big';if(S.pod){S.pod.dispose();S.pod=null}$('podt').hidden=true;$('host').classList.remove('fini')};
+  function finish(){S.ph='end';feux(-1);S.n++;const R=rank(),P=[10,8,6,5,4,3,2,1],C=S.mode==='C';$('msg').textContent='';const fini=coupeFinie();
     R.forEach((c,i)=>{c.pts=C&&c.best==null?0:P[i];S.champ.set(c.key,(S.champ.get(c.key)||0)+c.pts)});
     const cell=(t,v,k)=>{const e=document.createElement(t);e.textContent=v;if(k)e.className=k;return e},badge=(c,i)=>{const e=cell('i',i+1);e.style.background=COL[c.c];return e},w=R[0];
     $('rt').textContent=fini&&S.man>1?'Dernière manche':S.man>1?'Manche '+S.n+' sur '+S.man:'Classement';$('rs').textContent=T.n+' · '+(C?'meilleur tour en 2 min 30':S.laps+(S.laps>1?' tours':' tour'));$('rl').textContent='';
@@ -384,8 +384,9 @@ async function host(solo){
     const G=[...R].sort((a,b)=>S.champ.get(b.key)-S.champ.get(a.key));$('rg').hidden=S.n<2;$('rgt').textContent=fini?'Classement final':'Général après '+S.n+' manches';$('next').textContent=fini?'Nouvelle partie':'Manche suivante';$('rgl').textContent='';G.forEach((c,i)=>{const li=document.createElement('li');li.append(badge(c,i),cell('b',c.n),cell('em',S.champ.get(c.key)+' pts'));$('rgl').append(li)});
     finPodium();$('spd').textContent='';$('res').hidden=true;
     if(fini){ // fin de la partie : podium des trois meilleurs au total des points
-      const g=G[0];$('host').classList.add('fini');$('podt').textContent=(g?.n||'')+(g?.n==='Moi'?' : victoire !':S.man>1?' remporte la partie !':' gagne !');$('podt').hidden=false;S.pod=buildPodium(G.map(c=>({n:c.n,c:c.c,m:c.m})),Wd.B,cv.width/cv.height);fanfare()}
-    else{$('msg').textContent=w?w.n+' gagne la manche !':'';[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.18,.1,'triangle'),i*130));S.tm=setTimeout(()=>{if(S.ph==='end'){$('msg').textContent='';$('host').classList.add('fini');$('res').hidden=false}},2200)}
+      const g=G[0];$('host').classList.add('fini');$('podt').textContent=(g?.n||'')+(g?.n==='Moi'?' : victoire !':S.man>1?' remporte la partie !':' gagne !');$('podt').hidden=false;S.pod=buildPodium(G.map(c=>({n:c.n,c:c.c,m:c.m})),Wd.B,cv.width/cv.height);fanfare();FETE.go(7,.8)}
+    else{const m=$('msg');m.textContent='';m.className='big gagne';if(w){const n=cell('b',w.n),d=document.createElement('div');n.style.color=COL[w.c];d.append(n,cell('span',w.n==='Moi'?'Victoire !':'gagne la course !'));m.append(d)}
+      fanfare();FETE.go(4.4);S.tm=setTimeout(()=>{if(S.ph==='end'){m.textContent='';m.className='big';$('host').classList.add('fini');$('res').hidden=false}},4200)}
     tell()}
   let going=0;const nextT=()=>{if(going)return;going=1;$('res').hidden=true;setTrack(S.tr+1,0,()=>{going=0;start()})};
   $('next').onclick=nextT;$('again').onclick=start;$('autre').onclick=()=>{lobby(1);choix(1)};$('menu').onclick=()=>lobby();$('start').onclick=start;
