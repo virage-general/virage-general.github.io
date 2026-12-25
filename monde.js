@@ -304,6 +304,10 @@ let facade;function facades(){if(facade)return facade;const R=rng(11),lit=[];for
     signs:tex(1024,512,(c,w,h)=>{const F=['#ff3f7f','#22c7f0','#ffb02e','#8a4dff','#19c98a','#ff5a36','#f0f4ff','#ff6ad5'];SIGNS.forEach((s,i)=>{const x=i*128;c.fillStyle=F[i];c.fillRect(x,0,128,512);c.strokeStyle='#fff';c.lineWidth=8;c.strokeRect(x+8,8,112,496);c.fillStyle=i===6?'#d6294a':'#fff';const n=s.length,z=Math.min(92,440/n);c.font='900 '+z+'px "Hiragino Sans","Noto Sans CJK JP","Yu Gothic",sans-serif';c.textAlign='center';c.textBaseline='middle';[...s].forEach((q,j)=>c.fillText(q,x+64,256+(j-(n-1)/2)*z*1.1))})})}}
 
 /* ---------- Construction d'un circuit ---------- */
+const HUILE={bord:'#0c0b14',fond:'#1a1826',anneaux:['#3b2a6b','#1f6f86','#7a3f86'],reflet:'#f2f0ff',lu:0},BOUE={bord:'#3a2415',fond:'#5e3b20',anneaux:['#6f4828','#54341c'],reflet:'#b98a5c',lu:0},SABLE={bord:'#b98a45',fond:'#e6bd72',anneaux:['#f2cf8a','#dcae5e'],reflet:'#fff0c4',lu:0};
+const FLAQ={tokyo:HUILE,santorin:HUILE,foret:BOUE,perou:BOUE,dubai:SABLE,egypte:SABLE,norvege:{bord:'#7fb4dc',fond:'#cdeeff',anneaux:['#e6f8ff','#b4e0fa','#ffffff'],reflet:'#ffffff',lu:0},lune:{bord:'#1c1140',fond:'#5b2bd6',anneaux:['#3fd8ff','#8dffde','#ffffff'],reflet:'#ffffff',lu:1},galaxie:{bord:'#2b0a4a',fond:'#c82bd0',anneaux:['#ff7ae0','#ffd36b','#ffffff'],reflet:'#ffffff',lu:1},
+  bonbon:{bord:'#7a3a10',fond:'#d9821f',anneaux:['#f0a437','#ffc765'],reflet:'#fff3cf',lu:0},recif:{bord:'#0d4a3a',fond:'#1f9a63',anneaux:['#38c97c','#1b7f58'],reflet:'#c9ffdf',lu:0},bureau:{bord:'#0a1a5c',fond:'#1c3fd0',anneaux:['#2f5cf0','#1530a0'],reflet:'#cfe0ff',lu:0}};
+window.FLAQ_=Object.fromEntries(Object.entries(FLAQ).map(([k,f])=>[k,[f.fond,f.anneaux[0]]]));
 function buildWorld(t,low){
   const B=BIO[t.b],root=new THREE.Group(),R=rng(t.b.length*977+t.N),obs=[],own=[],anim=[],N=t.N,at=t.at;
   const still=o=>{o.updateMatrix();o.matrixAutoUpdate=false;return o};
@@ -345,6 +349,30 @@ function buildWorld(t,low){
   {const p=[],n=[],u=[],ix=[];for(let i=0;i<=N;i++)for(const s of [-1,1]){const q=t.pose(i),o=s*HW*q.w;p.push(q.x+q.sx*o,q.y,q.z+q.sz*o);n.push(q.nx,q.ny,q.nz);u.push((s+1)/2,i*DS/16)}for(let i=0;i<N;i++){const k=i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);
     const tx=roadTex(B.road),m=new THREE.MeshPhongMaterial({map:tx,side:THREE.DoubleSide,shininess:B.night?70:12,specular:B.night?'#6a5a90':'#222222'});own.push(tx,m);mesh(g,m)}
   const Pu=new Kit,K=new Kit,rib=(o1,h1,o2,h2,cf,test,gl=0)=>{for(let i=0;i<N;i++){if(test&&!test(i))continue;const c=typeof cf==='function'?cf(i):cf;K.quad(pt(i,o1,h1),pt(i+1,o1,h1),pt(i+1,o2,h2),pt(i,o2,h2),c,gl)}};
+  // tremplins : rampe en bitume, vibreurs, flèches, charpente en bois ouverte à l'arrière, pneus et bannières à damier
+  for(const b of t.bos){const V=(s,o,h=0)=>{const q=t.pose(b+s/DS+N);return new V3(q.x+q.sx*o,q.y+h,q.z+q.sz*o)},hr=s=>BH*Math.pow(clamp(1+s/RL,0,1),1.3),W=HW-.9,X=HW+1.05,bois=[C3('#c67a35'),C3('#a9622a'),C3('#8c4f22')],P0=at(b);
+    const poutre=(a,c,e,m)=>{const d=c.clone().sub(a).normalize(),u=Math.abs(d.y)>.9?new V3(Math.cos(P0.a),0,Math.sin(P0.a)):new V3(0,1,0),x=d.clone().cross(u).normalize().multiplyScalar(e/2),y=x.clone().cross(d).normalize().multiplyScalar(e/2),R4=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([i,j])=>x.clone().multiplyScalar(i).add(y.clone().multiplyScalar(j)));for(let i=0;i<4;i++){const p=R4[i],q=R4[(i+1)%4];K.quad(a.clone().add(p),c.clone().add(p),c.clone().add(q),a.clone().add(q),bois[m%3])}K.quad(...R4.map(p=>c.clone().add(p)),bois[m%3]);K.quad(...[...R4].reverse().map(p=>a.clone().add(p)),bois[m%3])};
+    const n=16,gris=[C3('#45434e'),C3('#3f3d48'),C3('#494753')];
+    for(let i=0;i<n;i++){const s=-RL+i*RL/n,e=s+RL/n,h=hr(s)+.05,k=hr(e)+.05;for(let j=0;j<6;j++){const o=-W+j*W/3;K.quad(V(s,o,h),V(e,o,k),V(e,o+W/3,k),V(s,o+W/3,h),gris[(i*2+j)%3])}
+      for(const z of [-1,1]){const o=z*W,l=z*(W-.55),m=z*(W-.8),x=z*X;K.quad(V(s,l,h+.03),V(e,l,k+.03),V(e,m,k+.03),V(s,m,h+.03),'#ffffff');const c=B.wall[(i>>1)&1];K.quad(V(s,o,h+.1),V(e,o,k+.1),V(e,x,k+.42),V(s,x,h+.42),c);K.quad(V(s,x,h+.42),V(e,x,k+.42),V(e,x,k-.3),V(s,x,h-.3),bois[0]);
+        if(hr(s)>.5)K.quad(V(s,z*(X-.7),hr(s)),V(e,z*(X-.7),hr(e)),V(e,z*(X-.7),-.2),V(s,z*(X-.7),-.2),'#24202a')}}
+    // deux grandes flèches blanches
+    for(const s0 of [-5.2,-9.6])for(const z of [-1,1])for(let i=0;i<4;i++){const o=i*1.05,p=o+1.05,F=(s,q)=>V(s,z*q,hr(s)+.1);for(let e=0;e<2;e++){const a=e*.95,c=a+.95;K.quad(F(s0-o*.75-a,o),F(s0-p*.75-a,p),F(s0-p*.75-c,p),F(s0-o*.75-c,o),'#ffffff')}}
+    // arrière : fond sombre et charpente croisée
+    K.quad(V(-1.1,-X,BH),V(-1.1,X,BH),V(-1.1,X,-.2),V(-1.1,-X,-.2),'#1d1922');const ps=[-X+.2,-X/2,0,X/2,X-.2];poutre(V(-.05,-X-.1,BH-.2),V(-.05,X+.1,BH-.2),.62,0);poutre(V(-.1,-X,BH*.5),V(-.1,X,BH*.5),.38,1);poutre(V(-.1,-X,.25),V(-.1,X,.25),.42,2);
+    for(const o of ps)poutre(V(-.1,o,-.2),V(-.1,o,BH-.1),.56,1);for(let i=0;i<4;i++){const a=ps[i],c=ps[i+1];poutre(V(-.3,i%2?c:a,.3),V(-.3,i%2?a:c,BH*.5),.3,2);poutre(V(-.3,i%2?a:c,BH*.5),V(-.3,i%2?c:a,BH-.4),.3,0)}
+    for(const z of [-1,1]){const o=z*(X-.15);poutre(V(-RL+2,o,.2),V(0,o,.2),.4,2);let av=null;for(const s of [-14.5,-10.5,-6.8,-3.2,-.3]){const h=hr(s)-.15;poutre(V(s,o,-.2),V(s,o,h),.46,1);if(av!==null){poutre(V(av,o,.3),V(s,o,h-.2),.28,0);if(h>2)poutre(V(av,o,hr(av)-.3),V(s,o,.4),.28,2)}av=s}}
+    // pneus : piles derrière la rampe, contre la charpente, et au pied des côtés quand il y a du terrain
+    const pile=(v,q)=>{for(let i=0;i<q;i++){const x=v.x+Math.sin(i*2.3+v.x)*.14,z=v.z+Math.cos(i*1.9+v.z)*.14,y=v.y+.36+i*.7;K.cyl(i%2?'#2b2933':'#24222b',x,y-.33,z,.98,.98,.66,12);K.cyl('#3c3945',x,y-.3,z,.86,.86,.66,12);K.cyl('#0f0e13',x,y-.27,z,.46,.46,.66,10)}};
+    for(const [s,o,q] of [[1.2,8.7,4],[1.3,6.7,3],[1.1,4.7,2],[3.1,9.3,2],[1.2,-8.7,3],[1.3,-6.7,4],[1.1,-4.7,2],[3.1,-9.3,2]])pile(V(s,o,0),q);
+    if(!B.vide)for(const z of [-1,1])for(const [s,o,q] of [[-2,3.2,4],[-4.2,3,3],[-6.4,3.3,2],[-1.6,5.3,2]]){const v=V(s,z*(LIM+o),0),y=hAt(v.x,v.z);if(Math.abs(y-v.y)<2.5){v.y=y;pile(v,q)}}
+    // bannières : la plus proche de la caméra est reculée pour ne jamais cacher la piste
+    for(const z of [-1,1]){const nz=Math.cos(P0.a)*z,L=LIM+2+Math.max(0,nz)*9,v=V(-1,z*L,0),nx=-Math.sin(P0.a)*z,sx=nx>=0?1:-1,bas=B.vide?v.y-6:Math.min(v.y-1,hAt(v.x,v.z)-.5),H=v.y+13.5;K.cyl('#4a4550',v.x,bas,v.z,.17,.24,H-bas,8);K.ball('#ffc93a',v.x,H+.25,v.z,.36);const c=.78,cx=4,cy=10;K.box('#4a4550',v.x+sx*cx*c/2,H-.25,v.z,cx*c+.3,.18,.18,0);
+      for(let i=0;i<cx;i++)for(let j=0;j<cy;j++){const y=H-.45-j*c,o=k=>Math.sin(k*.75+b)*.28,p=(a,e)=>new V3(v.x+sx*(.25+a*c),y-e*c,v.z+.12+o(j+e)*(.4+a*.15));K.quad(p(i,0),p(i+1,0),p(i+1,1),p(i,1),(i+j)%2?'#ffffff':'#17151f')}}}
+  // flaques : contour irrégulier, bord sombre, cœur brillant ; la matière dépend de l'univers
+  {const F=FLAQ[t.b]||FLAQ.tokyo;for(const f of t.fl){const V=(s,o,h)=>{const q=t.pose(f.k+s/DS+N);return new V3(q.x+q.sx*(f.o+o),q.y+h,q.z+q.sz*(f.o+o))},n=22,rr=a=>1+.13*Math.sin(a*3+f.g)+.08*Math.sin(a*5-f.g*2),tache=(k,h,c,cs=0,co=0,lu=F.lu)=>{for(let i=0;i<n;i++){const a=i/n*PI*2,b=(i+1)/n*PI*2,P=q=>V(cs+Math.cos(q)*f.L*k*rr(q),co+Math.sin(q)*f.l*k*rr(q),h),m=V(cs,co,h);K.quad(m,P(b),P(a),m,C3(c),lu)}};
+    tache(1.06,.05,F.bord,0,0,0);tache(.94,.075,F.fond);F.anneaux.forEach((c,i)=>tache(.72-i*.2,.1+i*.02,c,(i%2?-.3:.35),(i%2?.2:-.15)));tache(.17,.2,F.reflet,-f.L*.42,-f.l*.36);tache(.09,.21,F.reflet,-f.L*.12,-f.l*.5);
+    for(let i=0;i<5;i++){const a=f.g+i*1.35,c=1.22+.1*(i%3);tache(.1+.03*(i%2),.06,F.fond,Math.cos(a)*f.L*c,Math.sin(a)*f.l*c)}}}
   const [wa,wb]=B.wall,br=i=>at(i).br,edge=B.ground(3,.5,0,0).clone().multiplyScalar(.82);
   for(const s of [-1,1]){
     const o=x=>s*x,w=LIM+.15;

@@ -5,10 +5,10 @@ const LOCAL=window.LOCAL_SERVER||null,$=i=>document.getElementById(i);
 const COL=['#ff5a4e','#35a7ff','#ffe14a','#52d273','#ff9c3a','#c58bff','#ff8fc7','#f4f4f4'];
 const BOTN=['Zélie','Turbo','Marcel','Pixel','Gaston','Olga','Bidule','Nino'];
 const LD={},load=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>{delete LD[f];no(new Error(f))};document.head.append(s)})); // un fichier n'est jamais chargé deux fois
-const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=32');await load('vitrine.js?v=28');VITRINE.go(f)}catch{}};
+const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=33');await load('vitrine.js?v=28');VITRINE.go(f)}catch{}};
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=32;
+const VER=33;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Entre téléphones ----------
@@ -176,7 +176,7 @@ async function host(solo){
   sansZoom($('wrap'),'button,#res,#card');
   $('choose').hidden=true;$('host').hidden=false;$('load').hidden=false;
   const low=solo||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
-  try{await load('three.min.js');await load('monde.js?v=32');if(!window.buildPodium)await load('podium.js');if(!window.MUS)await load('musique.js');if(!window.MOT)await load('moteurs.js?v=28')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
+  try{await load('three.min.js');await load('monde.js?v=33');if(!window.buildPodium)await load('podium.js');if(!window.MUS)await load('musique.js');if(!window.MOT)await load('moteurs.js?v=28')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
   const cv=$('cv');let gl;
   try{gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch{$('load').textContent='Ce navigateur ne peut pas afficher la 3D. Essayez avec Chrome ou Safari à jour.';return}
   gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFShadowMap;gl.setScissorTest(true);
@@ -228,14 +228,14 @@ async function host(solo){
   /* voitures */
   const active=()=>[...players.values()].filter(p=>!p.gone);
   function freeCol(want,key){const used=new Set([...players.values()].filter(p=>p.key!==key).map(p=>p.c));if(!used.has(want))return want;for(let i=0;i<8;i++)if(!used.has(i))return i;return want}
-  function dress(c){if(c.o3)scene.remove(c.o3);const M=c.M=carMesh(c.m,COL[c.c]);c.o3=new THREE.Group;c.o3.rotation.order='YZX';c.o3.add(M.g);{const h=M.hit,k=new THREE.Mesh(under[0],under[1]);k.scale.set(h.l*2.5,1,h.w*2.7);k.position.y=.05;c.o3.add(k)}if(!c.bot){c.tag=label(c.n,COL[c.c]);c.tag.position.y=4;c.o3.add(c.tag)}if(Wd?.B.night){const b=new THREE.Mesh(beamG[0],beamG[1]);b.position.y=.14;c.o3.add(b)}scene.add(c.o3)}
+  function dress(c){if(c.o3)scene.remove(c.o3);const M=c.M=carMesh(c.m,COL[c.c]);c.o3=new THREE.Group;c.o3.rotation.order='YZX';c.o3.add(M.g);{const h=M.hit,k=new THREE.Mesh(under[0],under[1]);k.scale.set(h.l*2.5,1,h.w*2.7);k.L=h.l*2.5;k.l=h.w*2.7;c.omb=k;k.position.y=.05;c.o3.add(k)}if(!c.bot){c.tag=label(c.n,COL[c.c]);c.tag.position.y=4;c.o3.add(c.tag)}if(Wd?.B.night){const b=new THREE.Mesh(beamG[0],beamG[1]);b.position.y=.14;c.o3.add(b)}scene.add(c.o3)}
   function mk(p,i,bot){const g=slot(T,i);const c={key:p.key,n:p.n,c:p.c,m:p.m,p,bot,x:g.x,z:g.z,y:g.y,a:g.a,vx:0,vz:0,k:((g.k%T.N)+T.N)%T.N,prog:g.k-T.N,st:0,g:0,b:0,slide:0,lat:0,sl:0,best:null,t0:0,fin:null,sk:.86+Math.random()*.13,o:(Math.random()-.5)*10,ex:0,ez:0,hit:0,maxLap:0,stuck:0,far:0,ghost:0,roll:0,sp:0,kx:0,kz:0,spin:0,bump:0,touch:0,px:g.x,pz:g.z,py:g.y,pa:g.a,rx:g.x,rz:g.z,ry:g.y,ra:g.a};dress(c);return c}
   let ros=null,rv=0; // liste des voitures reçue du créateur, et numéro de la grille
   function spawn(){fete3.non();for(const c of cars)scene.remove(c.o3);if(!CLI)rv=(Date.now()%1e8|0)*10+(rv+1)%10;else if(ros){cars=ros.map(([k,n,c,m,bot,sk,o],i)=>{const p=bot?{key:k,n,c,m}:players.get('p'+k),q=mk(p,i,bot);q.sk=sk;q.o=o;return q});return}const L=[...players.values()].slice(0,8);const used=new Set(L.map(p=>p.c)),free=COL.map((_,i)=>i).filter(i=>!used.has(i));
     const want=S.mode==='C'&&S.ph!=='lobby'?0:S.bots;const nb=Math.min(want||(!L.length?4:0),8-L.length);
     const bots=Array.from({length:nb},(_,i)=>({key:'bot'+i,n:BOTN[i],c:free[i%free.length],m:(i+S.n+S.tr)%4}));
     cars=[...bots.map(b=>[b,1]),...L.map(p=>[p,0])].map(([p,b],i)=>mk(p,i,b))}
-  function toTrack(c,k,o=0){const p=T.at(k);c.prog+=wrapN(k-c.k);c.k=((k%T.N)+T.N)%T.N;c.x=p.x-Math.sin(p.a)*o;c.z=p.z+Math.cos(p.a)*o;c.y=p.y;c.a=p.a;c.vx=c.vz=c.kx=c.kz=c.spin=c.ex=c.ez=0;c.stuck=c.far=0;c.ghost=2;c.px=c.x;c.pz=c.z;c.py=c.y;c.pa=c.a}
+  function toTrack(c,k,o=0){const p=T.at(k);c.prog+=wrapN(k-c.k);c.k=((k%T.N)+T.N)%T.N;c.x=p.x-Math.sin(p.a)*o;c.z=p.z+Math.cos(p.a)*o;c.y=p.y;c.a=p.a;c.vx=c.vz=c.kx=c.kz=c.spin=c.ex=c.ez=c.h=c.ph=c.G=T.rampe(c.k,0)?.[0]||0;c.air=c.mh=c.pente=0;c.wt=9;c.gl=c.gr=c.ge=0;c.stuck=c.far=0;c.ghost=2;c.px=c.x;c.pz=c.z;c.py=c.y;c.pa=c.a}
   // bouton « Replacer » : remet la voiture au milieu de la piste, là où elle est, dans le bon sens et avec un peu d'élan
   function replace(p){if(S.ph!=='race')return;const c=cars.find(c=>c.p===p);if(!c||c.fin!=null||S.t<(c.rt||0))return;c.rt=S.t+1.5;
     // choisit la place la plus dégagée : milieu, gauche ou droite
@@ -276,6 +276,17 @@ async function host(solo){
   // allure visée : la pointe de la voiture en ligne droite, son allure de virage dès que la route tourne (lue un peu en avance)
   const courbe=c=>{let m=0;for(let i=0;i<8;i++)m=Math.max(m,T.at(c.k+i).c);return clamp((m-.01)/.02,0,1)};
   const allure=c=>{const W=VEH[c.m];return lerp(W.vmax,W.vir,courbe(c))*(c.fin!=null?.62:c.bot?.9+(c.sk-.86)*.5:1)};
+  /* tremplins : la voiture grimpe la rampe, s'envole au bout, retombe sur la route et se redresse en oscillant.
+     Tout est calculé sur chaque écran à partir de la position : rien de plus à envoyer. */
+  function saut(c,p,al,vf,dt){const q=T.rampe(c.k,al),G=q?q[0]:0,v=vf*Math.cos(c.a-p.a);c.ph=c.h||0;
+    // dos de la rampe pris à contresens : c'est un mur
+    if(q&&G-(c.h||0)>1.3){c.x=c.px;c.z=c.pz;c.vx*=-.4;c.vz*=-.4;c.al=0;c.G=0;return}
+    if(!c.air){if((c.h||0)-G>.25){c.air=1e-6;c.vh=clamp(c.mh||0,0,9.5);c.saute=1}else{c.h=G;c.mh=q?q[1]*v:0;c.pente=q?q[1]:0}}
+    c.G=G;if(c.air){c.air+=dt;c.vh-=T.g0*dt;c.h+=c.vh*dt;c.pente=clamp(c.vh/Math.max(20,Math.abs(v)),-.34,.34);if(c.h<=G){c.h=G;c.mh=0;c.wt=c.air>.25?0:9;c.wa=clamp(-c.vh/19,.6,1)*(c.st<0||!c.st&&c.o>0?-1:1);c.air=0;c.pose=c.wt===0}}}
+  /* flaque : la voiture part de travers, glisse vers l'autre côté de la piste, puis se remet droite. Écart total nul : elle repart dans l'axe */
+  const GL=.75;
+  function flaque(c,al,lat,vf,dt){if(c.gl>0){c.gl-=dt;const u=1-Math.max(0,c.gl)/GL,e=Math.sin(Math.PI*u)*.15*c.gd;c.a+=e-(c.ge||0);c.ge=e;if(c.gl<=0){c.a-=c.ge;c.ge=0;c.gr=.7}return}
+    if(c.gr>0){c.gr-=dt;return}if(c.air||vf<14)return;for(const f of T.fl){let d=c.k-f.k;if(d>T.N/2)d-=T.N;else if(d<-T.N/2)d+=T.N;if(d>3||d<-3)continue;const s=(d*DS+al)/(f.L+.7),o=(lat-f.o)/(f.l+.75);if(s*s+o*o<1){c.gl=GL;c.gd=f.o>0?-1:1;c.ge=0;c.eclab=1;return}}}
   function step(dt,seules){const L0=seules||cars;
     for(const c of L0){c.px=c.x;c.pz=c.z;c.py=c.y;c.pa=c.a}
     const run=S.ph!=='count'&&S.ph!=='garage';
@@ -288,15 +299,16 @@ async function host(solo){
       const ca=Math.cos(c.a),sa=Math.sin(c.a);let vf=c.vx*ca+c.vz*sa,vl=-c.vx*sa+c.vz*ca;
       let bd=1e9,bi=0;for(let i=-5;i<=5;i++){const p=T.at(c.k+i),d=(p.x-c.x)**2+(p.z-c.z)**2;if(d<bd){bd=d;bi=i}}
       c.k=((c.k+bi)%T.N+T.N)%T.N;c.prog+=bi;
-      const p=T.pts[c.k],nx=-Math.sin(p.a),nz=Math.cos(p.a),dx=c.x-p.x,dz=c.z-p.z,lat=dx*nx+dz*nz,al=dx*Math.cos(p.a)+dz*Math.sin(p.a);c.y=p.y+al*p.sl;c.sl=p.sl;c.lat=lat;
+      const p=T.pts[c.k],nx=-Math.sin(p.a),nz=Math.cos(p.a),dx=c.x-p.x,dz=c.z-p.z,lat=dx*nx+dz*nz,al=dx*Math.cos(p.a)+dz*Math.sin(p.a);c.y=p.y+al*p.sl;c.sl=p.sl;c.lat=lat;if(T.bos.length&&!seules)saut(c,p,al,vf,dt);if(run&&!seules)flaque(c,al,lat,vf,dt);const pris=c.air?.45:c.gl>0?.75:1; // en l'air, le volant répond moins
+     
       const off=Math.abs(lat)>HW+.6;
       if(Math.abs(vf)<2&&c.g&&run){c.stuck+=dt;if(c.stuck>2)toTrack(c,c.k)}else c.stuck=0;
       const W=VEH[c.m];if(S.auto){const V=run?allure(c):0,av=c.al||0;c.al=run?av+(V-av)*Math.min(1,dt*(V>av?(av<W.vir*.94?W.rep:W.acc):2.6)):0;c.ef=run?clamp((V-c.al)/7+.45,.2,1):0;vf+=(c.al-vf)*Math.min(1,dt*7);if(run){c.g=1;c.b=0}}else{c.ef=c.g;vf+=(c.g*39*(W.vmax/51.5)*(1+(W.acc-2.3)*.12*clamp(1-vf/34,0,1))-(c.b?(vf>1?72:24):0)-p.sl*Math.cos(c.a-p.a)*14)*dt;vf-=vf*(off?1.5:.78)*dt;if(!c.g&&!c.b)vf-=vf*.45*dt}
-      const seul=c.bot||c.p.gone||c.fin!=null,easy=S.auto,grip=(c.g?4.4:6.2)*T.grip*W.grip*(easy?2.1:1),sl=Math.abs(vl);vl*=Math.exp(-grip*dt);if(!easy)vf+=(sl-Math.abs(vl))*.4*Math.sign(vf||1);c.slide=sl;
-      if(easy){c.a+=c.st*W.tour*clamp(vf/9,-1,1)*(1-.3*clamp(vf/50,0,1))*dt;
+      const seul=c.bot||c.p.gone||c.fin!=null,easy=S.auto,grip=(c.g?4.4:6.2)*T.grip*W.grip*(easy?2.1:1)*(c.gl>0?.7:1),sl=Math.abs(vl);vl*=Math.exp(-grip*dt);if(!easy)vf+=(sl-Math.abs(vl))*.4*Math.sign(vf||1);c.slide=sl;
+      if(easy){c.a+=pris*c.st*W.tour*clamp(vf/9,-1,1)*(1-.3*clamp(vf/50,0,1))*dt;
         // aucun bouton appuyé : la voiture se remet doucement dans l'axe de la route
         if(!seul&&!c.p.s&&run&&vf>4){const d=wrap(T.at(c.k+Math.round(2+vf*.07)).a-c.a);if(Math.abs(d)<1.5)c.a+=clamp(d*2.2,-.5,.5)*(W.aide||1)*dt}}
-      else c.a+=c.st*2.7*(W.tour/3.9)*clamp(vf/13,-1,1)*(1-.44*clamp(vf/50,0,1))*dt;
+      else c.a+=pris*c.st*2.7*(W.tour/3.9)*clamp(vf/13,-1,1)*(1-.44*clamp(vf/50,0,1))*dt;
       c.vx=vf*ca-vl*sa;c.vz=vf*sa+vl*ca;c.sp=vf;
       // barrières pleines : la voiture rebondit et frotte
       const L=LIM+.1-reach(c,nx,nz);if(Math.abs(lat)>L){const s=Math.sign(lat),ov=Math.abs(lat)-L,vn=(c.vx*nx+c.vz*nz)*s;c.x-=nx*s*ov;c.z-=nz*s*ov;{const kn=(c.kx*nx+c.kz*nz)*s;if(kn>0){c.kx-=nx*s*kn;c.kz-=nz*s*kn}}if(vn>0){c.vx-=nx*s*vn*1.3;c.vz-=nz*s*vn*1.3;if(S.auto){ // glisse le long de la barrière sans perdre sa vitesse
@@ -364,12 +376,19 @@ async function host(solo){
   function animate(dt){
     if(S.ph==='race')for(const c of cars)if(c.fin!=null&&c.finT==null){c.finT=time;if(!c.bot&&!c.p.gone){fete3.go(c,rank().indexOf(c)+1);if(!TEL||c.key===MOI)[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,i>2?.5:.14,.12,'triangle'),i*95))}}
     fete3.pas(dt);
-    for(const c of cars){c.ex*=Math.exp(-dt*15);c.ez*=Math.exp(-dt*15);c.rx=lerp(c.px,c.x,mix)+c.ex;c.rz=lerp(c.pz,c.z,mix)+c.ez;c.ry=lerp(c.py,c.y,mix);c.ra=c.pa+wrap(c.a-c.pa)*mix;if(CLI&&c.nx!==undefined){const e=Math.max(0,1-Math.min(8,18/(Math.hypot(c.nx,c.nz)+.01)+.6)*dt);c.nx*=e;c.nz*=e;c.na*=Math.exp(-dt*8);c.rx+=c.nx;c.rz+=c.nz;c.ra+=c.na}
-      const o=c.o3,M=c.M,p=T.pts[c.k];o.position.set(c.rx,c.ry+.03,c.rz);o.rotation.set(0,-c.ra,Math.atan(c.sl)*Math.cos(c.a-p.a));
+    for(const c of cars){c.ex*=Math.exp(-dt*15);c.ez*=Math.exp(-dt*15);c.rx=lerp(c.px,c.x,mix)+c.ex;c.rz=lerp(c.pz,c.z,mix)+c.ez;c.ry=lerp(c.py,c.y,mix)+lerp(c.ph||0,c.h||0,mix);c.ra=c.pa+wrap(c.a-c.pa)*mix;if(CLI&&c.nx!==undefined){const e=Math.max(0,1-Math.min(8,18/(Math.hypot(c.nx,c.nz)+.01)+.6)*dt);c.nx*=e;c.nz*=e;c.na*=Math.exp(-dt*8);c.rx+=c.nx;c.rz+=c.nz;c.ra+=c.na}
+      const o=c.o3,M=c.M,p=T.pts[c.k];o.position.set(c.rx,c.ry+.03,c.rz);c.wt=(c.wt??9)+dt;const osc=c.wt<1.5?Math.sin(c.wt*12.5)*Math.exp(-c.wt*2.7)*c.wa:0,route=Math.atan(c.sl)*Math.cos(c.a-p.a),pv=route+Math.atan(c.pente||0)*Math.cos(c.a-p.a);c.pv=(c.pv??pv)+(pv-(c.pv??pv))*Math.min(1,dt*(c.air?6:18));
+      const derap=c.gl>0?Math.sin((1-c.gl/GL)*Math.PI*2.5)*.3*c.gd*Math.min(1,c.gl*4):0;c.dr=(c.dr||0)+(derap-(c.dr||0))*Math.min(1,dt*16);o.rotation.set(0,-c.ra-osc*.2-c.dr,c.pv);
+      if(c.eclab){c.eclab=0;const F=(window.FLAQ_?.[T.b]||['#1a1826','#7a3f86']);for(let i=0;i<14;i++)puff(c.rx+(Math.random()-.5)*2.6,c.ry+.4,c.rz+(Math.random()-.5)*2.6,c.vx*.35+(Math.random()-.5)*13,3+Math.random()*5,c.vz*.35+(Math.random()-.5)*13,.55,.42,F[i%2],1);if(TEL?c.key===MOI:!c.bot){beep(310,.28,.07,'sawtooth');beep(205,.4,.06,'triangle');if(TEL)try{navigator.vibrate?.([20,30,20])}catch{}}}
+      if(c.omb){const g=c.air?Math.max(0,c.h-(c.G||0)):0;c.omb.position.y=.09-g;c.omb.rotation.z=route-c.pv;const e=1-Math.min(.45,g*.13);c.omb.scale.set(c.omb.L*e,1,c.omb.l*e)}
+      M.g.scale.setScalar(1.16*(1+(c.air?Math.max(0,c.h-c.G):0)*.035)); // vue d'en haut : grossir un peu aide à sentir la hauteur
+      const moi=TEL?c.key===MOI:!c.bot;
+      if(c.saute){c.saute=0;for(let i=0;i<5;i++)puff(c.rx-Math.cos(c.ra)*2,c.ry+.2,c.rz-Math.sin(c.ra)*2,(Math.random()-.5)*5,1+Math.random()*2,(Math.random()-.5)*5,.5,1.1,'#ffffff');if(moi){beep(190,.22,.06,'triangle');beep(290,.3,.045,'triangle')}}
+      if(c.pose){c.pose=0;for(let i=0;i<18;i++){const a=i*.7;puff(c.rx+Math.cos(a)*1.6,c.ry+.25,c.rz+Math.sin(a)*1.6,Math.cos(a)*6+c.vx*.2,1+Math.random()*1.6,Math.sin(a)*6+c.vz*.2,.6,1.5,['egypte','dubai'].includes(T.b)?'#ffe6bc':'#ffffff')}if(moi){beep(68,.2,.3,'triangle');beep(120,.07,.12,'square');if(TEL)try{navigator.vibrate?.(35)}catch{}}}
       o.visible=!c.ghost||Math.floor(c.ghost*9)%2===0;
-      c.roll+=(-c.st*clamp(c.sp/45,0,1)*.11-c.roll)*Math.min(1,dt*9);M.body.rotation.x=c.roll+c.bump;const pit=(c.g?.022:0)-(c.b?.05:0);M.body.rotation.z+=(pit-M.body.rotation.z)*Math.min(1,dt*8);M.body.position.y=Math.sin(time*31+c.o)*.008*Math.min(1,c.sp/10+.4);
-      for(const w of M.wh){w.q.rotation.z-=c.sp*dt/w.r;if(w.f)w.p.rotation.y=-c.st*.48}
-      const v=Math.abs(c.sp),ca=Math.cos(c.ra),sa=Math.sin(c.ra);if((c.slide>4||(c.b&&v>18)||(c.g&&v>2&&v<11&&S.ph==='race'))){
+      c.roll+=(-c.st*clamp(c.sp/45,0,1)*.11-c.roll)*Math.min(1,dt*9);M.body.rotation.x=c.roll+c.bump+osc*.13;const pit=(c.g?.022:0)-(c.b?.05:0);M.body.rotation.z+=(pit-M.body.rotation.z)*Math.min(1,dt*8);M.body.position.y=(c.wt<.8?-.17*Math.exp(-c.wt*7)*Math.cos(c.wt*17):0)+Math.sin(time*31+c.o)*.008*Math.min(1,c.sp/10+.4);
+      for(const w of M.wh){w.q.rotation.z-=c.sp*dt/w.r;w.p.position.y=w.r-(c.air?.16:0);if(w.f)w.p.rotation.y=-c.st*.48+osc*.55+c.dr*1.2}
+      const v=Math.abs(c.sp),ca=Math.cos(c.ra),sa=Math.sin(c.ra);if(!c.air&&(c.slide>4||c.gl>0||c.wt<.75||(c.b&&v>18)||(c.g&&v>2&&v<11&&S.ph==='race'))){
         for(const s of [-.95,.95]){const x=c.rx-ca*1.9-sa*s,z=c.rz-sa*1.9+ca*s;const l=Math.hypot(c.vx,c.vz)*dt+.1,a=Math.atan2(c.vz,c.vx),ux=Math.cos(a)*l,uz=Math.sin(a)*l,wx=-Math.sin(a)*.17,wz=Math.cos(a)*.17,pk=T.pts[c.k],yy=(X,Z)=>pk.y+((X-pk.x)*Math.cos(pk.a)+(Z-pk.z)*Math.sin(pk.a))*pk.sl+.06,y=yy(x,z),y2=yy(x-ux,z-uz),i=si*18;sp.set([x+wx,y,z+wz,x-wx,y,z-wz,x-ux-wx,y2,z-uz-wz,x+wx,y,z+wz,x-ux-wx,y2,z-uz-wz,x-ux+wx,y2,z-uz+wz],i);sg.attributes.position.addUpdateRange(i,18);si=(si+1)%NS;
           if(Math.random()<dt*(v<11?9:28))puff(x,c.ry+.3,z,-ca*3+c.vx*.05+(Math.random()-.5)*2,1.2+Math.random(),-sa*3+c.vz*.05+(Math.random()-.5)*2,1.05,1.35,['egypte','dubai'].includes(T.b)?'#ffe6bc':'#ffffff')}sg.attributes.position.needsUpdate=true}}
     for(let i=0;i<NP;i++){const p=puffs[i];if(p.l<=0){pS[i]=0;pC[i*4+3]=0;continue}p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.add)p.vy-=20*dt;const f=Math.max(0,p.l/p.L);pP[i*3]=p.x;pP[i*3+1]=p.y;pP[i*3+2]=p.z;pC[i*4]=p.c.r;pC[i*4+1]=p.c.g;pC[i*4+2]=p.c.b;pC[i*4+3]=p.add?Math.min(1,f*1.3):.34*Math.min(1,f*1.3)*Math.min(1,(1-f)*5);pS[i]=p.add?p.r*1.5:p.r*(1+(1-f)*2.4)}

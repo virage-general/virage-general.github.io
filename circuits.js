@@ -18,6 +18,7 @@ const TR=[
 {n:'Station lunaire',s:'Entre cratères, dômes et fusées',b:'lune',grip:0.9,r:2,g:'30 40 50 60 61 51 41 42 52 62 63 53 54 55 65 64 54 44 43 33 23 24 25 35 34 24 14 15 05 04 03 13 12 02 01 11 21 22 32 31'},
 {n:'Galaxie',s:'Une piste suspendue sous les étoiles filantes',b:'galaxie',grip:0.9,r:3,g:'31 41 51 61 60 50 51 52 62 63 64 54 53 43 44 34 24 23 22 32 33 23 13 14 04 03 02 12 11 10 00 01 11 21 20 30'}
 ];
+const BOSSES={foret:2,bonbon:3,egypte:3,perou:2,bureau:2,norvege:2,lune:3,galaxie:2},MONT=7,DESC=12,RL=20,BH=5.4; // circuits à tremplins ; place avant et après (en pas de 3 m), longueur et hauteur de la rampe
 function build(t){
   if(t.pts)return t;
   /* tracé : une boucle dessinée case par case ; chaque changement de direction est un arc de cercle, deux d'affilée font un demi-tour,
@@ -69,6 +70,10 @@ function build(t){
   for(let k=0;k<(t.nv??2);k++){const i=spot(38,14,52);if(i>=0){t.viad.push(i);lift(i,7.5,7,17)}}
   for(let k=0;k<4;k++){const i=spot(25,4,36);if(i>=0)t.pass.push(i)}
   for(let k=0;k<44;k++){const o=pts.map(p=>p.y);for(let i=0;i<N;i++)pts[i].y=(o[M(i-1)]+2*o[i]+o[M(i+1)])/4}
+  /* tremplins : une rampe posée sur la route, vide derrière, sur les portions les plus droites et jamais sous un pont */
+  t.bos=[];if(BOSSES[t.b]){const dessous=[...t.croix.map(([a,b])=>pts[a].y<pts[b].y?a:b),...t.pass],libre=i=>{for(const q of dessous)for(let k=-MONT-2;k<=DESC+5;k++)if(gap(q,i+k)<6)return false;return true};
+    for(let n=0;n<BOSSES[t.b];n++){let b=-1,bs=.024;for(let i=30;i<N-34;i++){if(!libre(i)||t.bos.some(q=>gap(q,i)<54))continue;let s=0,mx=0;for(let k=-8;k<=15;k++){const c=pts[M(i+k)].c;s+=c/24*(k<-3?.5:1);if(k>-4)mx=Math.max(mx,c)}for(let k=-MONT;k<=DESC;k++)s+=Math.abs(pts[M(i+k)].y-pts[M(i+k-1)].y)*.004;if(mx>.044)continue;if(s<bs){bs=s;b=i}}if(b<0)break;t.bos.push(b)}t.bos.sort((a,b)=>a-b);
+    }
   for(let i=0;i<N;i++)pts[i].sl=(pts[M(i+1)].y-pts[M(i-1)].y)/(2*DS);
   // aucun virage plus serré que ce que la voiture sait prendre à pleine vitesse
   t.pts=pts;t.N=N;t.L=N*DS;
@@ -77,6 +82,11 @@ function build(t){
   t.pose=i=>{
     const k=Math.floor(i),r=i-k,p=t.at(k),q=t.at(k+1),a=p.a+wrap(q.a-p.a)*r,sl=lerp(p.sl,q.sl,r),m=Math.hypot(1,sl),c=Math.cos(a),s=Math.sin(a);
     return{x:lerp(p.x,q.x,r),y:lerp(p.y,q.y,r),z:lerp(p.z,q.z,r),tx:c/m,ty:sl/m,tz:s/m,nx:-c*sl/m,ny:1/m,nz:-s*sl/m,sx:-s,sz:c,w:1}};
+  t.g0=t.b==='lune'||t.b==='galaxie'?31:35; // on vole un peu plus longtemps dans l'espace
+  // rampe sous la voiture, à s mètres du bord : [hauteur, pente], ou rien
+  t.rampe=(k,al)=>{for(const b of t.bos){let d=k-b;if(d>N/2)d-=N;else if(d<-N/2)d+=N;if(d>1||d<-8)continue;const s=d*DS+al;if(s>-RL&&s<=0){const x=1+s/RL;return[BH*Math.pow(x,1.3),BH*1.3*Math.pow(x,.3)/RL]}}return null};
+  /* flaques : 7 par circuit, à gauche ou à droite, jamais sur une bosse, au départ ou dans un virage serré ; il reste toujours la place de les éviter */
+  t.fl=[];{const R=rng(t.b.length*313+N);for(let e=0;e<900&&t.fl.length<7;e++){const k=24+Math.floor(R()*(N-44)),c=pts[k].c;if(t.fl.some(q=>gap(q.k,k)<46)||t.bos.some(b=>{const d=((k-b+N+N/2)%N)-N/2;return d>-15&&d<26}))continue;let mx=0;for(let j=-2;j<=9;j++)mx=Math.max(mx,pts[M(k+j)].c);if(mx>.036||[...t.pass,...t.croix.flatMap(q=>[q[0],q[1]])].some(q=>gap(q,k)<8))continue;const g=(t.fl.length%2?1:-1)*(R()<.8?1:-1);t.fl.push({k,o:g*(3.1+R()*2.6),L:4.1+R()*1.1,l:2.7+R()*.5,g:R()*6})}}
   t.dist=(x,z)=>{let m=1e9;for(const p of t.pts){const d=(p.x-x)**2+(p.z-z)**2;if(d<m)m=d}return Math.sqrt(m)};
   return t;
 }
