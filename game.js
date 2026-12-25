@@ -7,7 +7,7 @@ const BOTN=['Zélie','Turbo','Marcel','Pixel','Gaston','Olga','Bidule','Nino'];
 const load=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>no(new Error(f));document.head.append(s)});
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=24;
+const VER=25;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Réseau ----------
@@ -150,7 +150,7 @@ async function host(solo){
   sansZoom($('wrap'),'button,#res,#card');
   $('choose').hidden=true;$('host').hidden=false;$('load').hidden=false;
   const low=solo||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
-  try{if(!window.THREE)await load('three.min.js');if(!window.buildWorld)await load('monde.js?v=17');if(!window.buildPodium)await load('podium.js');if(!window.MUS)await load('musique.js');if(!window.MOT)await load('moteurs.js');if(!window.FETE)await load('fete.js?v=23')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
+  try{if(!window.THREE)await load('three.min.js');if(!window.buildWorld)await load('monde.js?v=17');if(!window.buildPodium)await load('podium.js');if(!window.MUS)await load('musique.js');if(!window.MOT)await load('moteurs.js?v=25');if(!window.FETE)await load('fete.js?v=23')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
   const cv=$('cv');let gl;
   try{gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch{$('load').textContent='Ce navigateur ne peut pas afficher la 3D. Essayez avec Chrome ou Safari à jour.';return}
   gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFShadowMap;gl.setScissorTest(true);
