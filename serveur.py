@@ -92,13 +92,16 @@ async def client(r, w):
             pages["/" + f] = f
         for i in range(12):
             pages[f"/thumbs/t{i}.jpg"] = f"thumbs/t{i}.jpg"
+        for f in (ICI / "autos").glob("*.webp"):
+            pages["/autos/" + f.name] = "autos/" + f.name
+        pages["/moteurs.js"] = "moteurs.js"
         for f in (ICI / "musique").glob("*.mp3"):
             pages["/musique/" + f.name] = "musique/" + f.name
         nom = pages.get(chemin)
         corps = (ICI / nom).read_bytes() if nom else b"Introuvable"
         if nom == "index.html":
             corps = corps.replace(b"<!--LOCAL-->", f'<script>window.LOCAL_SERVER="{URL}"</script>'.encode())
-        genre = "text/javascript" if nom and nom.endswith(".js") else "image/jpeg" if nom and nom.endswith(".jpg") else "audio/mpeg" if nom and nom.endswith(".mp3") else "text/html"
+        genre = "text/javascript" if nom and nom.endswith(".js") else "image/jpeg" if nom and nom.endswith(".jpg") else "image/webp" if nom and nom.endswith(".webp") else "audio/mpeg" if nom and nom.endswith(".mp3") else "text/html"
         w.write((f"HTTP/1.1 {'200 OK' if nom else '404 Not Found'}\r\nContent-Type: {genre}{'' if genre.startswith(('image','audio')) else '; charset=utf-8'}\r\n"
                  f"Content-Length: {len(corps)}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n").encode() + corps)
         await w.drain()

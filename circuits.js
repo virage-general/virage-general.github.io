@@ -80,3 +80,12 @@ function build(t){
   t.dist=(x,z)=>{let m=1e9;for(const p of t.pts){const d=(p.x-x)**2+(p.z-z)**2;if(d<m)m=d}return Math.sqrt(m)};
   return t;
 }
+
+/* ---------- Voitures : quatre caractères ----------
+   vmax : pointe en ligne droite ; vir : allure en virage ; acc : reprise ; tour : vivacité de la direction ; grip : accroche (bas = glisse). bar : barres affichées. */
+const VEH=[
+{n:'Furia',t:'Supercar',s:'La plus rapide en ligne droite',vmax:60,vir:43,acc:1.6,tour:3.65,grip:1.05,bar:[10,5,6,6]},
+{n:'Dérive',t:'Rallye',s:'La reine des virages serrés',vmax:49.2,vir:48.4,acc:2.2,tour:4.5,grip:.52,bar:[5,6,10,8]},
+{n:'Mirabelle',t:'Citadine',s:'Équilibrée, facile pour tous',vmax:50.6,vir:44.8,acc:2.3,tour:3.9,grip:1.1,bar:[7,6,7,10]},
+{n:'Éclair',t:'Électrique',s:'Reprises foudroyantes, virages délicats',vmax:54,vir:44.1,acc:6,tour:3.3,grip:.8,bar:[8,10,5,4]}];
+const COULEURS=['Rouge','Bleu','Jaune','Vert','Orange','Violet','Rose','Blanc'];

@@ -463,39 +463,37 @@ function carMesh(m,col){
   if(!K){const M=carBuild(m,col);K=carCache[key]={body:bake(M.body),wh:M.wh.map(w=>({x:w.p.position.x,z:w.p.position.z,r:w.r,f:w.f,g:bake(w.q)}))};const X=new THREE.Box3;for(const [g] of K.body){g.computeBoundingBox();X.union(g.boundingBox)}for(const w of K.wh)for(const [g] of w.g){g.computeBoundingBox();X.union(g.boundingBox.clone().translate(new V3(w.x,w.r,w.z)))}K.hit={l:(X.max.x-X.min.x)/2*1.16*.97,w:(X.max.z-X.min.z)/2*1.16*.96,o:(X.max.x+X.min.x)/2*1.16}}
   const g=new THREE.Group,body=new THREE.Group;unbake(K.body,body);g.add(body);const wh=K.wh.map(w=>{const p=new THREE.Group,q=new THREE.Group;p.position.set(w.x,w.r,w.z);unbake(w.g,q);p.add(q);g.add(p);return{p,q,f:w.f,r:w.r}});g.scale.setScalar(1.16);return{g,body,wh,hit:K.hit};
 }
+/* Quatre carrosseries originales, sans marque : 0 supercar, 1 berline de rallye, 2 citadine, 3 électrique */
+const RIMS=[FM('#3a3a46',{shininess:90}),FM('#d9a93a',{shininess:90}),FM('#b9bcc8',{shininess:90}),FM('#e8eef6',{shininess:90})],BLEU=new THREE.MeshBasicMaterial({color:'#4fe0ff'}),LUM=new THREE.MeshBasicMaterial({color:'#e8f6ff'});
 function carBuild(m,col){
-  const g=new THREE.Group,body=new THREE.Group,P=FM(col,{side:THREE.DoubleSide}),P2=FM(C3(col).clone().multiplyScalar(.62)),wh=[];g.add(body);const pale=col==='#f4f4f4'||col==='#ffe14a',ST=pale?CARM.black:CARM.white;
-  const a=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;body.add(o);return o},b=(mat,x,y,z,w,h,d,rz=0,ry=0)=>{const o=a(G.box,mat,x,y,z,0,ry,rz);o.scale.set(w,h,d);return o};
-  const wheel=(x,z,r,w)=>{const p=new THREE.Group,q=new THREE.Group;p.position.set(x,r,z);const c=new THREE.CylinderGeometry(r,r,w,12);c.rotateX(PI/2);const o=new THREE.Mesh(c,CARM.dark);o.castShadow=true;q.add(o);const h=new THREE.CylinderGeometry(r*.64,r*.64,w+.05,8);h.rotateX(PI/2);q.add(new THREE.Mesh(h,CARM.rim));const n=new THREE.CylinderGeometry(r*.2,r*.2,w+.12,6);n.rotateX(PI/2);q.add(new THREE.Mesh(n,CARM.tail));for(let i=0;i<4;i++){const k=new THREE.Mesh(G.box,CARM.dark);k.scale.set(r*1.15,r*.16,w+.09);k.rotation.z=i*PI/4;q.add(k)}p.add(q);g.add(p);wh.push({p,q,f:x>0,r})};
-  // éléments communs : calandre, pare-chocs, phares, ailes, bandes, bas de caisse
-  const face=(x,y,w=2.1)=>{b(CARM.dark,x,y,0,.12,.44,w*.62);for(const s of [-.13,0,.13])b(CARM.grey,x+.05,y+s,0,.06,.05,w*.6);for(const z of [-1,1]){b(CARM.dark,x,y,z*w*.4,.13,.46,.46);b(CARM.head,x+.05,y,z*w*.4,.1,.32,.33)}};
-  const bump=(x,w,bar)=>{b(CARM.grey,x,.5,0,.4,.34,w);b(CARM.dark,x-.1,.3,0,.3,.2,w*.9);if(bar)for(const z of [-.55,.55])b(CARM.dark,x+.16,.72,z,.14,.72,.16);if(bar)b(CARM.dark,x+.18,1.02,0,.14,.13,1.3)};
-  const arch=(x,z,r,mat=CARM.grey)=>{const s=Math.sign(z);a(extr([[-r*1.32,-.02],[-r*.95,r*.95],[-r*.45,r*1.28],[r*.45,r*1.28],[r*.95,r*.95],[r*1.32,-.02],[r*1.02,-.02],[r*.74,r*.72],[-r*.74,r*.72],[-r*1.02,-.02]],.3,0),mat,x,r,z-(s>0?.15:-.15)+s*.12)};
-  const wing=(x,y,w=2.1)=>{b(CARM.dark,x,y,0,.62,.09,w);for(const z of [-1,1]){b(CARM.dark,x,y-.02,z*w/2,.7,.34,.08);b(CARM.dark,x+.05,y-.28,z*w*.3,.14,.5,.1)}};
-  const strip=(x,y,l,rz=0,z0=.34,w=.3)=>{for(const z of [-z0,z0])b(ST,x,y,z,l,.03,w,rz)};
-  let W=[1.42,1.02,.56,.46],R0=.56;
-  if(m===4){ // buggy
-    b(P,0,.78,0,3.2,.3,1.2);a(extr([[.55,.85],[2.1,.78],[1.95,1.12],[.55,1.3]],1.2),P);strip(1.25,1.24,1.3,-.11,.24,.2);for(const z of [-.7,.7])for(const [x0,y0,x1,y1] of [[.6,.95,.2,2],[.2,2,-1,2],[-1,2,-1.7,.9],[-1,.9,.2,2]]){const l=Math.hypot(x1-x0,y1-y0);b(CARM.dark,(x0+x1)/2,(y0+y1)/2,z,l,.13,.13,Math.atan2(y1-y0,x1-x0))}
-    for(const x of [.2,-1])b(CARM.dark,x,2,0,.13,.13,1.5);b(P,-.4,2.08,0,1.1,.08,1.3);strip(-.4,2.14,1,0,.26,.22);b(CARM.dark,-.45,1.1,0,.6,.7,.9);a(G.ball,ST,-.35,1.5,0).scale.setScalar(.3);b(CARM.grey,-1.5,1.05,0,.7,.55,.9);for(const z of [-.35,.35])b(CARM.head,2.08,.95,z,.1,.24,.26);for(const z of [-.45,0,.45])b(CARM.head,.28,2.2,z,.1,.18,.24);b(CARM.grey,2.2,.55,0,.2,.25,1.3);W=[1.5,1.2,.66,.6]
-  }else if(m===5){ // bolide
-    a(extr([[-2,.35],[2.4,.32],[2.4,.5],[.8,.85],[-.4,1],[-1.8,.9]],.95),P);for(const z of [-1,1]){a(extr([[-1.3,.35],[.6,.35],[.45,.75],[-1.2,.8]],.5),P2,0,0,z*.7);b(ST,-.4,.79,z*.7,1.3,.03,.18)}strip(1.3,.76,1.7,-.19,.17,.14);b(CARM.dark,2.4,.32,0,.6,.1,2.3);for(const z of [-1.1,1.1])b(P,2.4,.45,z,.65,.36,.08);a(G.ball,ST,-.2,1.2,0).scale.setScalar(.33);b(CARM.glass,.06,1.22,0,.2,.15,.5);b(CARM.dark,-1.05,1.1,0,.7,.5,.4);wing(-2,1.45,2.2);b(CARM.tail,-2.1,.65,0,.1,.2,.3);W=[1.5,1.12,.56,.58]
-  }else{
-    const van=m===3,ral=m===2,mus=m===1,wd=van?2.05:2.1,hd=van?1.12:mus?1.06:1.1,F=van?2.15:2.4,Rr=van?-2.3:-2.4;
-    // caisse basse et capot
-    a(extr([[Rr,.42],[F-.05,.42],[F,.78],[F-.14,hd],[.75,hd+.12],[Rr+.05,hd+(mus?.06:.04)]],wd),P);
-    b(P2,0,.5,0,2,.2,wd+.12);b(CARM.grey,0,.36,0,1.7,.14,wd+.3);face(F+.02,.86,wd);bump(F+.12,wd+.16,m===0||ral);b(CARM.grey,Rr-.12,.55,0,.3,.34,wd+.1);for(const z of [-1,1])b(CARM.tail,Rr-.02,.9,z*wd*.4,.1,.22,.34);
-    strip(1.55,hd+.09,1.4,-.088);for(const z of [-.78,.78])b(CARM.black,1.55,hd+.08,z,.5,.06,.3,-.088);
-    if(m===0){ // pick-up : cabine puis benne ouverte
-      a(extr([[-.72,hd],[1,hd+.08],[.36,1.92],[-.62,1.92]],wd-.24,.06),P);a(extr([[-.5,hd+.12],[.72,hd+.14],[.26,1.76],[-.5,1.76]],wd-.16,0),CARM.glass);b(CARM.glass,.68,1.53,0,.06,.86,wd-.5,.69);strip(-.12,1.97,.9);b(CARM.dark,-1.58,hd+.07,0,1.3,.06,wd-.5);for(const z of [-1,1])b(P,-1.58,hd+.2,z*(wd/2-.1),1.6,.3,.18);b(P,-2.34,hd+.18,0,.14,.3,wd-.2);strip(-2.34,hd+.35,.16);for(const z of [-.62,.62])b(CARM.dark,-.95,1.6,z,.12,.9,.12);b(CARM.dark,-.95,2.05,0,.14,.13,1.4);wing(-2.15,1.85,1.95)}
-    else if(mus){ // coupé musclé, toit fuyant
-      a(extr([[-1.75,hd+.04],[.85,hd+.08],[.1,1.72],[-.8,1.72]],wd-.26,.06),P);a(extr([[-1.3,hd+.12],[.6,hd+.14],[.05,1.58],[-.72,1.58]],wd-.18,0),CARM.glass);b(CARM.glass,.5,1.44,0,.06,.86,wd-.55,.86);strip(-.35,1.77,.85);strip(-1.95,hd+.12,.75,.02);b(CARM.black,1.4,hd+.24,0,.75,.22,.62,-.088);wing(-2.15,1.5,2)}
-    else if(ral){ // compacte de rallye, projecteurs sur le toit
-      a(extr([[-2.1,hd+.02],[.95,hd+.08],[.4,1.98],[-1.75,1.98]],wd-.24,.06),P);a(extr([[-1.7,hd+.14],[.7,hd+.16],[.3,1.82],[-1.5,1.82]],wd-.16,0),CARM.glass);for(const x of [-.55])b(P,x,1.5,0,.16,.9,wd-.1);b(CARM.glass,.71,1.56,0,.06,.86,wd-.5,.55);strip(-.7,2.03,1.9);b(CARM.black,-.3,2.14,0,.5,.18,.5);wing(-2,2.3,1.85);for(const z of [-.6,-.2,.2,.6]){b(CARM.dark,2.5,1.24,z,.2,.36,.36);b(CARM.head,2.62,1.24,z,.05,.26,.26)}}
-    else{ // van
-      a(extr([[-2.25,hd-.1],[1.55,hd+.02],[1.02,2.3],[-2.15,2.36]],wd-.12,.08),P);a(extr([[.1,1.4],[1.28,1.4],[.94,2.1],[.1,2.1]],wd-.04,0),CARM.glass);a(extr([[-1.8,1.4],[-.35,1.4],[-.35,2.05],[-1.8,2.05]],wd-.04,0),CARM.glass);b(CARM.glass,1.33,1.76,0,.06,.86,wd-.45,.4);strip(-.6,2.42,3);b(CARM.dark,-.6,2.55,0,2,.08,1.5);for(const x of [-1.4,.2])b(CARM.dark,x,2.5,0,.1,.16,1.5);a(new THREE.CylinderGeometry(.42,.42,.3,10),CARM.dark,-1.2,2.7,.2);b(ST,-1.1,.98,0,2.2,.12,wd+.02)}
-    for(const z of [-1,1]){b(CARM.dark,van?1.1:.72,1.42,z*(wd/2+.12),.2,.26,.3);b(ST,-.35,.86,z*(wd/2+.01),.24,.5,.04,-.5);b(CARM.black,-.02,.86,z*(wd/2+.01),.24,.5,.04,-.5);for(const x of [1.45,-1.45])arch(x,z*wd/2,.6)}
-    for(const z of [-.7,.7])a(new THREE.CylinderGeometry(.1,.1,.25,6),CARM.rim,Rr-.28,.38,z,0,0,PI/2);W=[1.45,wd/2,.6,.5]
+  const g=new THREE.Group,body=new THREE.Group,P=FM(col,{side:THREE.DoubleSide}),P2=FM(C3(col).clone().multiplyScalar(.6)),wh=[];g.add(body);const pale=col==='#f4f4f4'||col==='#ffe14a',ST=pale?CARM.black:CARM.white;
+  const a=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;body.add(o);return o},b=(mat,x,y,z,w,h,d,rz=0,ry=0)=>{const o=a(G.box,mat,x,y,z,0,ry,rz);o.scale.set(w,h,d);return o},deux=f=>{f(-1);f(1)};
+  const wheel=(x,z,r,w,br)=>{const p=new THREE.Group,q=new THREE.Group;p.position.set(x,r,z);const c=new THREE.CylinderGeometry(r,r,w,14);c.rotateX(PI/2);const o=new THREE.Mesh(c,CARM.dark);o.castShadow=true;q.add(o);const h=new THREE.CylinderGeometry(r*.68,r*.68,w+.05,10);h.rotateX(PI/2);q.add(new THREE.Mesh(h,RIMS[m]));const n=new THREE.CylinderGeometry(r*.18,r*.18,w+.12,6);n.rotateX(PI/2);q.add(new THREE.Mesh(n,m===3?BLEU:CARM.tail));for(let i=0;i<br;i++){const k=new THREE.Mesh(G.box,CARM.dark);k.scale.set(r*1.2,r*.13,w+.09);k.rotation.z=i*PI/br;q.add(k)}p.add(q);g.add(p);wh.push({p,q,f:x>0,r})};
+  const arch=(x,z,r,mat)=>{const s=Math.sign(z);a(extr([[-r*1.3,-.02],[-r*.95,r*.95],[-r*.45,r*1.27],[r*.45,r*1.27],[r*.95,r*.95],[r*1.3,-.02],[r*1.02,-.02],[r*.74,r*.72],[-r*.74,r*.72],[-r*1.02,-.02]],.28,0),mat,x,r,z-(s>0?.14:-.14)+s*.1)};
+  let X=[1.5,-1.5],Zr=1.02,R=[.55,.55],Wd=.46,br=4;
+  if(m===0){ // supercar : très basse, cabine avancée, moteur central
+    a(extr([[-2.35,.34],[2.55,.3],[2.6,.5],[1.5,.84],[.6,.95],[-1.2,1.02],[-2.3,.98],[-2.45,.7]],2.12),P);
+    a(extr([[-1.7,.98],[1.15,.86],[.25,1.42],[-.55,1.44]],1.5,.08),P);a(extr([[-.75,1],[.98,.92],[.22,1.34],[-.5,1.36]],1.6,0),CARM.glass);b(CARM.glass,.66,1.17,0,.06,.78,1.26,.98);
+    deux(z=>{b(CARM.black,-.75,.72,z*1.08,.9,.34,.1,.14);b(P2,-1.55,1.03,z*.82,1.5,.14,.42,.02);b(CARM.black,2.42,.42,z*.72,.35,.2,.55);b(LUM,2.02,.71,z*.86,.55,.07,.16,-.32);b(CARM.dark,.55,1.08,z*1.02,.22,.16,.26);for(const k of [.52,.84]){const o=a(new THREE.CylinderGeometry(.13,.13,.1,10),CARM.tail,-2.45,.82,z*k,0,0,PI/2)}a(new THREE.CylinderGeometry(.11,.11,.3,8),CARM.rim,-2.5,.42,z*.22,0,0,PI/2);b(CARM.dark,-2.15,1.18,z*.72,.16,.34,.08)});
+    for(const x of [-1.05,-1.3,-1.55])b(CARM.black,x,1.2-(-.95-x)*.34,0,.14,.05,1.05,.3);b(P,-2.2,1.37,0,.55,.08,2.05);b(CARM.black,-2.42,.5,0,.2,.3,1.7);b(CARM.black,2.5,.28,0,.45,.07,2.1);b(ST,1.7,.82,0,1.3,.03,.22,-.24);
+    R=[.52,.58];Wd=.56;Zr=1;br=5
+  }else if(m===1){ // berline de rallye : prise d'air, grand aileron, jantes dorées
+    a(extr([[-2.4,.42],[2.35,.42],[2.42,.78],[2.25,1.04],[.85,1.18],[-1.5,1.18],[-2.42,1.14]],2.06),P);a(extr([[-1.75,1.14],[1.05,1.14],[.4,1.84],[-1.05,1.86]],1.72,.07),P);a(extr([[-1.42,1.24],[.84,1.24],[.32,1.72],[-.95,1.74]],1.82,0),CARM.glass);b(CARM.glass,.76,1.5,0,.06,.84,1.46,.75);b(P,-.35,1.5,0,.12,.72,1.84);
+    b(P,1.45,1.2,0,.8,.2,.8,-.09);b(CARM.black,1.87,1.2,0,.06,.15,.66);b(CARM.black,2.42,.72,0,.12,.3,1.1);b(CARM.grey,2.42,.45,0,.32,.22,2.1);b(CARM.grey,-2.45,.52,0,.24,.3,2.1);
+    deux(z=>{b(LUM,2.36,.86,z*.78,.12,.24,.42);const f=a(new THREE.CylinderGeometry(.17,.17,.1,10),LUM,2.54,.55,z*.7,0,0,PI/2);b(CARM.tail,-2.44,.98,z*.8,.08,.22,.4);b(ST,-.2,.72,z*1.04,3.1,.16,.04,.05);b(ST,-.5,.94,z*1.04,1.8,.08,.04,.05);b(CARM.dark,-2.05,1.5,z*.78,.3,.72,.09);b(P,-2.1,1.88,z*1.02,.62,.32,.07);b(CARM.dark,.72,1.34,z*1.04,.22,.2,.26);b(CARM.tail,-1.95,.34,z*.96,.06,.42,.4);arch(1.45,z*1.03,.6,P2);arch(-1.45,z*1.03,.6,P2)});
+    b(P,-2.1,1.9,0,.62,.09,2.1);b(CARM.black,-.3,1.95,0,.45,.14,.4);a(new THREE.CylinderGeometry(.16,.16,.35,8),CARM.rim,-2.55,.36,-.6,0,0,PI/2);
+    X=[1.45,-1.45];R=[.58,.58];br=5
+  }else if(m===2){ // citadine deux volumes, bouille ronde
+    a(extr([[-2,.42],[2,.42],[2.12,.74],[1.95,1.06],[1.05,1.22],[-1.95,1.24],[-2.08,.8]],1.96,.12),P);a(extr([[-1.96,1.18],[1.3,1.16],[.62,1.96],[-1.55,2.02]],1.76,.1),P);a(extr([[-1.62,1.28],[1.08,1.28],[.52,1.84],[-1.42,1.88]],1.88,0),CARM.glass);b(CARM.glass,1.02,1.56,0,.06,.92,1.44,.7);for(const x of [-.35,-1.2])b(P,x,1.56,0,.13,.7,1.9);b(CARM.glass,-1.86,1.6,0,.06,.6,1.4,-.38);
+    b(CARM.grey,2.08,.5,0,.24,.24,2);b(CARM.grey,-2.06,.55,0,.24,.3,2);b(CARM.black,2.1,.76,0,.08,.16,1);b(ST,2.12,.93,0,.05,.05,1);b(P2,-1.75,2.06,0,.6,.08,1.7);
+    deux(z=>{const f=a(new THREE.CylinderGeometry(.22,.22,.12,12),LUM,2.04,.9,z*.72,0,0,PI/2);b(CARM.tail,-2.06,1.05,z*.82,.08,.36,.24);b(CARM.dark,.85,1.36,z*1.02,.2,.2,.26);b(P2,-.1,.66,z*.99,2.4,.1,.05);b(CARM.dark,-.25,1.08,z*.99,.26,.06,.05);arch(1.32,z*.96,.56,CARM.grey);arch(-1.32,z*.96,.56,CARM.grey);b(CARM.dark,-.4,2.05,z*.7,1.7,.06,.07)});
+    X=[1.32,-1.32];Zr=.96;R=[.54,.54];Wd=.42
+  }else{ // électrique : ligne en arc, nez plein, bandeau lumineux
+    a(extr([[-2.35,.36],[2.4,.36],[2.5,.62],[2.2,.92],[1.3,1.1],[-1.6,1.16],[-2.4,1.06],[-2.48,.7]],2.04,.12),P);a(extr([[-2,1.1],[1.5,1.06],[.7,1.5],[-.1,1.7],[-.9,1.62]],1.68,.1),P);a(extr([[-1.7,1.14],[1.34,1.12],[.62,1.46],[-.1,1.61],[-.85,1.54]],1.78,0),CARM.glass);a(extr([[-1.1,1.6],[.66,1.52],[.62,1.56],[-.1,1.76],[-.9,1.69]],1.3,0),CARM.glass);b(CARM.glass,1.06,1.33,0,.06,.95,1.42,1.1);
+    b(LUM,2.44,.74,0,.08,.07,1.9);b(CARM.tail,-2.46,.92,0,.08,.08,1.9);b(BLEU,0,.3,0,3.2,.05,1.96);b(CARM.black,-2.3,.44,0,.3,.18,1.7);b(CARM.black,2.4,.4,0,.24,.12,1.8);b(P2,-2.32,1.16,0,.3,.06,1.9);
+    deux(z=>{b(LUM,2.3,.78,z*.84,.3,.1,.3);b(BLEU,-.2,.5,z*1.03,2.2,.05,.04);b(CARM.dark,.85,1.2,z*1,.22,.1,.3);a(extr([[-.12,.3],[.16,.3],[.02,.06],[.2,.06],[-.12,-.3],[-.02,-.02],[-.2,-.02]],.03,0),ST,-1.75,.86,z*1.04)});
+    X=[1.55,-1.55];R=[.56,.56];Wd=.44;br=6
   }
-  for(const [x,z] of [[W[0],W[1]],[W[0],-W[1]],[-W[0],W[1]],[-W[0],-W[1]]])wheel(x,z,W[2],W[3]);
+  for(const z of [Zr,-Zr]){wheel(X[0],z,R[0],Wd,br);wheel(X[1],z,R[1],Wd,br)}
   return{body,wh};
 }

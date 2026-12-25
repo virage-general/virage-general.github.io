@@ -113,6 +113,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 <button id="sonb" hidden>Cliquez ici une fois pour activer la musique</button></div>
 </section>
 <section id="sel" hidden aria-label="Choix du circuit"><header><h2>Où va-t-on ?</h2><p id="selw"></p><button id="selh">Au hasard</button><button id="selx">Retour</button></header><div id="selg"></div></section>
+<section id="gar" hidden aria-label="Choix des voitures"><header><h2>Choisissez votre voiture</h2><b id="gart" class="big"></b></header><div id="garl"></div><div id="garb"><div id="garc" role="group" aria-label="Couleur"></div><button class="go" id="garo">C'est parti</button></div></section>
 </main>
 
 <style>
@@ -143,9 +144,21 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 @media(orientation:portrait){#zones{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}#steer{grid-column:1/3}}
 /* hébergement gratuit Netlify : une bande libre en bas pour son badge, qui ne recouvre plus aucun bouton */
 html.badge #pad{height:calc(100% - 62px)}
+/* choix de la voiture : télé (#gar) et téléphone (#gars) */
+#gar{position:fixed;inset:0;z-index:5;background:var(--y);color:var(--ink);display:flex;flex-direction:column;gap:18px;padding:24px 32px}#gar[hidden],#gars[hidden]{display:none}
+#gar header{display:flex;align-items:center;justify-content:space-between}#gar h2{font-size:clamp(26px,3.6vw,52px)}#gart{font-size:clamp(34px,4.6vw,68px)}
+#garl{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.veh{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:6px;padding:14px 16px;background:#fffaf0;border-radius:18px;overflow:hidden}.veh[aria-pressed=true]{background:#fff;color:var(--ink);outline:5px solid var(--ink)}
+.veh img{width:100%;flex:1 1 0;min-height:0;object-fit:contain}.veh>b{font:400 clamp(20px,2.3vw,34px)/1.1 'Bowlby One',Impact,sans-serif}.veh small{font-size:clamp(13px,1.2vw,18px);font-weight:600;min-height:2.5em}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin:0;font-size:14px;font-weight:700;align-items:center}dd{margin:0;height:9px;border-radius:5px;background:#1d1a2b22;overflow:hidden}dd i{display:block;height:100%;background:#e5342b;border-radius:5px}
+.qui{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;align-items:flex-end}.qui span{padding:4px 10px;border-radius:8px;font-weight:800;font-size:16px}
+#garb{display:flex;gap:18px;align-items:center;justify-content:flex-end}#garb .go{min-width:260px}#garc,#gc{display:flex;gap:8px}#garc[hidden]{display:none}#garc{flex:1}#garc button,#gc button{width:48px;min-height:48px;padding:0;border-radius:50%;border:4px solid transparent}#garc button[aria-pressed=true],#gc button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px #fff}#garc,#gc{background:#fffaf0;border-radius:16px;padding:7px 10px}#garc button:disabled,#gc button:disabled{opacity:.4;filter:grayscale(.6);background-image:linear-gradient(45deg,transparent 45%,#1d1a2b 45% 55%,transparent 55%)}
+#gars{flex:1;min-height:0;overflow-y:auto;background:var(--y);display:flex;flex-direction:column;gap:12px;padding:12px 14px 14px;color:var(--ink)}#gv{display:flex;flex-direction:column;flex:1 0 auto;justify-content:center}#gi{width:100%;max-height:26vh;object-fit:contain}#gn{display:block;font-size:30px}#gt{display:block;font-size:16px;font-weight:600;margin:2px 0 8px}
+#gl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#gl button{padding:6px 2px;display:grid;gap:2px;background:#fffaf0;border:3px solid transparent}#gl button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:var(--ink)}#gl img{width:100%}#gl b{font-size:13px}#gc{justify-content:space-between}#gc button{width:40px;min-height:44px;flex:0 1 40px}#gok{flex:none;min-height:60px;font-size:20px}#gok:disabled{background:#1f8a4c;opacity:1}
+@media(orientation:landscape) and (max-height:520px){#gar{padding:10px 16px;gap:8px}#gar h2{font-size:22px}#gart{font-size:30px}#garl{gap:10px}.veh{padding:8px 10px;gap:3px}.veh small{font-size:12px}.veh>b{font-size:18px}dl{font-size:11px;gap:2px 6px}dd{height:6px}.qui{min-height:26px}.qui span{font-size:12px;padding:2px 7px}#gars{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:1fr auto auto;align-content:stretch}#gv{grid-row:1/4}#gi{max-height:34vh}#gn{font-size:22px}}
+@media(orientation:portrait) and (max-width:700px){#gar{padding:14px;overflow-y:auto}#garl{grid-template-columns:1fr 1fr;flex:none}.veh img{flex:none;height:90px}#garb{flex-direction:column;align-items:stretch}}
 /* manette : aucun zoom, aucune sélection, aucun défilement parasite */
 #pad *{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#pad input{-webkit-user-select:text;user-select:text}#play,#top,#top *,#two,#two *,#zones,#zones *{touch-action:none}#form,#chef{touch-action:pan-y}#chef *{touch-action:pan-y}
+#pad input{-webkit-user-select:text;user-select:text}#play,#top,#top *,#two,#two *,#zones,#zones *{touch-action:none}#form,#chef,#gars{touch-action:pan-y}#chef *,#gars *{touch-action:pan-y}
 html,body{overscroll-behavior:none}#wrap,#wrap canvas{touch-action:none}
 </style>
 <main id="pad" hidden>
@@ -157,12 +170,13 @@ html,body{overscroll-behavior:none}#wrap,#wrap canvas{touch-action:none}
 <div id="play" hidden>
 <div id="top"><div id="info" class="big"></div><button id="pe">Prénom</button><button id="pr" hidden>↺ Replacer</button><button id="pq" hidden>Quitter</button></div>
 <div id="chef" hidden><div id="cho" hidden><h2>Où va-t-on ?</h2><div id="ctr"></div><div id="cba"><button id="cno">Retour</button><button id="chz">Au hasard</button><button class="go" id="cok"></button></div></div><div id="reg"><button id="cch"><img id="cim" alt=""><span><b id="cnm" class="big"></b><small id="cds"></small><u>Changer de circuit</u></span></button><div class="row"><span>Manches</span><div data-o="man"></div></div><div class="row" id="rcl"><span>Tours</span><div data-o="laps"></div></div><div class="row" id="rcb"><span>Voitures ordi</span><button id="cb-" aria-label="Moins">−</button><b id="cbn"></b><button id="cb+" aria-label="Plus">+</button></div><details><summary>Plus de réglages</summary><div class="row"><span>Mode</span><div data-o="mode"></div></div><div class="row"><span>Caméra</span><div data-o="view"></div></div><div class="row"><span>Zoom</span><div data-o="cam"></div></div><div class="row"><span>Écran (divisé : 2 à 4)</span><div data-o="split"></div></div><div class="row"><span>Accélération</span><div data-o="auto"></div></div><div class="row"><span>Musique</span><div data-o="mus"></div></div></details><button class="go" id="cgo">Démarrer la course</button></div></div>
+<div id="gars" hidden><div id="gv"><img id="gi" alt=""><div><b id="gn" class="big"></b><small id="gt"></small><div id="gb"></div></div></div><div id="gl"></div><div id="gc" role="group" aria-label="Couleur"></div><button class="go" id="gok">Je prends celle-ci</button></div>
 <div id="suite" hidden><p id="sbil"></p><button class="go" id="sn">Circuit suivant</button><button id="sr">Rejouer</button><button id="sc">Choisir le circuit</button><button id="sm">Réglages</button></div>
 <div id="two"><div id="goL" role="button" aria-label="Gauche"><svg viewBox="0 0 100 100"><path d="M66 14 28 50 66 86"/></svg></div><div id="goR" role="button" aria-label="Droite"><svg viewBox="0 0 100 100"><path d="M34 14 72 50 34 86"/></svg></div></div>
 <div id="zones" hidden><div id="steer"><svg viewBox="0 0 300 100" fill="none" stroke="#1d1a2b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M45 20 12 50 45 80M255 20 288 50 255 80"/></svg><div id="knob"></div></div><div id="brake" class="big">Frein</div><div id="gas" class="big">Gaz</div></div>
 </div></main>
 
 <script src="qrcode.js"></script>
-<script src="circuits.js"></script>
-<script src="game.js?v=15"></script>
+<script src="circuits.js?v=17"></script>
+<script src="game.js?v=17"></script>
 </body></html>
