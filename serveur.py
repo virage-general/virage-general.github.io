@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Virage Général : serveur Wi-Fi maison. Lancer : python3 serveur.py"""
+"""Speedy Racing : serveur Wi-Fi maison. Lancer : python3 serveur.py"""
 import asyncio, base64, hashlib, json, pathlib, socket, struct, webbrowser
 
 ICI = pathlib.Path(__file__).resolve().parent

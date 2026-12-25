@@ -1,4 +1,4 @@
-# Virage Général
+# Speedy Racing
 
 Jouer : https://virage-general.github.io
 

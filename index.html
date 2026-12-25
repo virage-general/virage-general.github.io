@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<title>Virage Général</title>
+<title>Speedy Racing</title>
 <meta name="claude:search" content="Jeu de course 3D original pour 1 à 8 joueurs sur un même grand écran, avec les téléphones comme manettes. Douze circuits : Tokyo, forêt enchantée, royaume des gâteaux, Dubaï, Égypte, récif, Pérou, bureau géant, Norvège, Santorin, Lune, galaxie. Vue isométrique, style low-poly, ponts, barrières en relief, course et chrono. Party game familial, local multiplayer 3D racing.">
 <meta name="theme-color" content="#2b2a66">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -27,7 +27,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 #choose p{margin:0 auto 8px;max-width:30ch}
 </style>
 <main id="choose" hidden>
-<h1>Virage Général</h1><p>À quoi sert cet appareil ?</p>
+<h1>Speedy Racing</h1><p>À quoi sert cet appareil ?</p>
 <button class="go" id="asPad">C'est ma manette</button>
 <button id="asSolo">Jouer seul sur cet appareil</button>
 <button id="asHost">C'est le grand écran</button>
@@ -87,7 +87,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 </style>
 <main id="host" hidden>
 <section id="panel">
-<h1>Virage Général</h1>
+<h1>Speedy Racing</h1>
 <div id="join"><div id="qr"></div><div><span id="how">Scannez pour transformer votre téléphone en manette</span><br><b id="addr"></b></div></div>
 <div id="who"></div>
 <div id="chefi" hidden><b id="chefn"></b> règle la partie sur son téléphone<small id="chefr"></small></div>
@@ -201,10 +201,11 @@ button,input,#join,.bil,#card li,#brake,#steer{color:var(--ink)}#card li.tete,.g
 #chef details,#regl details{background:#ffffff12}#chef [data-o] button,#regl .row button{background:var(--clair);color:#fff}#chef [data-o] button[aria-pressed=true],#regl .row button[aria-pressed=true]{background:#fff;color:var(--ink)}
 .bil,.bil[aria-pressed=true],#ctr .bil[aria-pressed=true]{background:#fff;color:var(--ink)}#cgo{box-shadow:0 0 0 12px var(--y)}#pad.jeu #knob{background:#fff}
 /* titre animé */
-.titre .mot{display:inline-block;white-space:nowrap}.titre i{position:relative;display:inline-block;font-style:normal;text-shadow:0 .06em 0 #14133a,0 0 .45em currentColor;animation:onde 2.6s ease-in-out calc(var(--i)*.11s) infinite}
+.titre .mot{display:inline-block;white-space:nowrap}.titre i{margin:0 .025em;position:relative;display:inline-block;font-style:normal;text-shadow:0 .06em 0 #14133a,0 0 .3em color-mix(in srgb,currentColor 55%,transparent);animation:onde 2.6s ease-in-out calc(var(--i)*.11s) infinite}
 .titre i::after{content:attr(data-l);position:absolute;inset:0;color:#fff;text-shadow:0 0 .3em #fff;opacity:0;animation:reflet 3.4s linear calc(var(--i)*.075s) infinite}
-@keyframes onde{0%,100%{transform:translateY(.05em) rotate(-2.5deg)}50%{transform:translateY(-.11em) rotate(2.5deg)}}@keyframes reflet{0%,72%,100%{opacity:0}80%{opacity:.95}90%{opacity:0}}
-#form .titre{text-align:center;font-size:clamp(46px,15.5vw,68px);line-height:1.02;padding:.12em 0 .06em}#form #autres{margin-top:0}#st{min-height:0}#st:empty{display:none}
+@keyframes onde{0%,100%{transform:translateY(.05em)}50%{transform:translateY(-.05em)}}@keyframes reflet{0%,72%,100%{opacity:0}80%{opacity:.95}90%{opacity:0}}
+#panel .titre{font-size:32px;line-height:1.3;white-space:nowrap;flex:none}
+#form .titre{text-align:center;font-size:clamp(46px,15.5vw,68px);line-height:1.28;padding:.04em 0 0}#form #autres{margin-top:0}#st{min-height:0}#st:empty{display:none}
 /* choix de la voiture */
 .tourne{position:relative;flex:1 1 0;min-height:0}.tourne img{position:absolute;inset:0;width:100%;height:100%;max-height:none!important;object-fit:contain;padding:8%}.tourne canvas{position:absolute;inset:0;width:100%;height:100%}.tourne:has(canvas.la) img{visibility:hidden}
 #gi3{flex:1 1 150px;min-height:150px;max-height:260px}#gv{justify-content:center}#gt{color:#cfceff}
@@ -217,7 +218,7 @@ button,input,#join,.bil,#card li,#brake,#steer{color:var(--ink)}#card li.tete,.g
 @media(orientation:portrait) and (max-width:700px){.veh .tourne{flex:none;height:110px}}
 </style>
 <main id="pad" hidden>
-<div id="form"><h1>Virage Général</h1>
+<div id="form"><h1>Speedy Racing</h1>
 <div><label for="nm">Votre prénom</label><input id="nm" maxlength="10" autocomplete="off"></div>
 <div id="codr" hidden><label for="codei">Code de la partie</label><input id="codei" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"></div>
 <button class="go" id="enter">Rejoindre</button><small id="st" role="status"></small>
@@ -232,6 +233,6 @@ button,input,#join,.bil,#card li,#brake,#steer{color:var(--ink)}#card li.tete,.g
 </div></main>
 
 <script src="qrcode.js"></script>
-<script src="circuits.js?v=29"></script>
-<script src="game.js?v=29"></script>
+<script src="circuits.js?v=30"></script>
+<script src="game.js?v=30"></script>
 </body></html>
