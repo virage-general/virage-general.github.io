@@ -2,11 +2,12 @@
 <html lang="fr"><head><meta charset="utf-8">
 <title>Virage Général</title>
 <meta name="claude:search" content="Jeu de course 3D original pour 1 à 8 joueurs sur un même grand écran, avec les téléphones comme manettes. Douze circuits : Tokyo, forêt enchantée, royaume des gâteaux, Dubaï, Égypte, récif, Pérou, bureau géant, Norvège, Santorin, Lune, galaxie. Vue isométrique, style low-poly, ponts, barrières en relief, course et chrono. Party game familial, local multiplayer 3D racing.">
+<meta name="theme-color" content="#2b2a66">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <!--LOCAL-->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Outfit:wght@400;600;800&display=swap">
 <style>
-:root{--y:#ffd02e;--ink:#1d1a2b;--red:#e5342b;--w:#fff}
+:root{--y:#2b2a66;--carte:#3b3a85;--clair:#ffffff24;--ink:#1d1a2b;--red:#e5342b;--w:#fff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--y);color:var(--ink);font:600 16px/1.4 Outfit,system-ui,sans-serif;overflow:hidden}
@@ -188,6 +189,27 @@ html.badge #pad{height:calc(100% - 62px)}
 #pad *{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #pad input{-webkit-user-select:text;user-select:text}#play,#top,#top *,#two,#two *,#zones,#zones *{touch-action:none}#form,#chef,#gars{touch-action:pan-y}#chef *,#gars *{touch-action:pan-y}
 html,body{overscroll-behavior:none}#wrap,#wrap canvas{touch-action:none}
+/* ---- habillage uni : bleu nuit, cartes ton sur ton, une seule couleur d'accent ---- */
+:root{--red:#ff5d4a}html,body{background:var(--y)}body,#pad.menu #play,#gar,#gars,#card{color:#fff}
+button,input,#join,.bil,#card li,#brake,#steer{color:var(--ink)}#card li.tete,.go,#gars h2{color:#fff}
+.go{border-radius:18px;box-shadow:0 5px 0 #c23a2b}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #c23a2b}
+#pad.menu #play{background:var(--y)!important}#form input{border:0;border-radius:16px}#form h1{font-size:40px}
+#autres button,#regl>button:not(.go),#full,#suite button:not(.go),#cba button:not(.go),#resb button:not(.go),#pad.menu #top button,#ggo{background:var(--clair);color:#fff}
+#gCree{background:#fff!important;color:var(--ink)!important;border-radius:18px;box-shadow:0 5px 0 #b9b7e6}
+#codb,#chefi{background:#1f1e4d}#cch{background:var(--carte);color:#fff;border-radius:18px}#cch u{color:#ffb4a8;text-decoration:none}
+.pas{background:var(--carte);color:#fff}.pas button{background:#fff;color:var(--ink);box-shadow:0 4px 0 #b9b7e6}.pas button:active{box-shadow:0 1px 0 #b9b7e6}
+#chef details,#regl details{background:#ffffff12}#chef [data-o] button,#regl .row button{background:var(--clair);color:#fff}#chef [data-o] button[aria-pressed=true],#regl .row button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.bil,.bil[aria-pressed=true],#ctr .bil[aria-pressed=true]{background:#fff;color:var(--ink)}#cgo{box-shadow:0 0 0 12px var(--y)}#pad.jeu #knob{background:#fff}
+/* choix de la voiture */
+.tourne{position:relative;flex:1 1 0;min-height:0}.tourne img{position:absolute;inset:0;width:100%;height:100%;max-height:none!important;object-fit:contain;padding:8%}.tourne canvas{position:absolute;inset:0;width:100%;height:100%}.tourne:has(canvas.la) img{visibility:hidden}
+#gi3{flex:1 1 150px;min-height:150px;max-height:260px}#gv{justify-content:center}#gt{color:#cfceff}
+.veh{background:var(--carte);color:#fff}.veh[aria-pressed=true]{background:#5451b8;color:#fff;outline-color:#fff}.jau i,#gv .jau i:not(.on){background:#ffffff22}.jau i.on{background:#ffb02e}.jau .fort i.on{background:#3ddc84}.jau .bas i.on{background:#ff5d4a}
+#gl button{background:var(--carte);color:#fff}#gl button[aria-pressed=true]{background:#5451b8;color:#fff;border-color:#fff}
+#gc,#garc{background:none;padding:0}#gc{display:grid;grid-template-columns:repeat(8,minmax(0,44px));justify-content:space-between;gap:6px}#gc button,#garc button{width:100%;min-width:0;min-height:0;height:auto;aspect-ratio:1;border-radius:50%;padding:0;border:0;box-shadow:none;transition:transform .15s}#garc button{width:48px}
+#gc button[aria-pressed=true],#garc button[aria-pressed=true]{border:0;box-shadow:0 0 0 3px var(--y),0 0 0 6px #fff;transform:scale(.9)}#gc button:disabled,#garc button:disabled{opacity:.28;filter:none;background-image:none}
+#gok:disabled{background:#26a866;box-shadow:0 5px 0 #1a7a49}
+@media(orientation:landscape) and (max-height:520px){#gi3{min-height:90px;max-height:none}#gv{display:grid;grid-template-rows:1fr auto;grid-template-columns:1fr;justify-content:stretch}#gars{grid-template-rows:1fr auto auto auto}#gv{grid-row:1/5}.veh .tourne{min-height:60px}#gc{grid-template-columns:repeat(8,minmax(0,38px))}#gl{align-content:center}#cgo{box-shadow:0 0 0 8px var(--y)}#gt{margin-bottom:4px}}
+@media(orientation:portrait) and (max-width:700px){.veh .tourne{flex:none;height:110px}}
 </style>
 <main id="pad" hidden>
 <div id="form"><h1>Virage Général</h1>
@@ -198,13 +220,13 @@ html,body{overscroll-behavior:none}#wrap,#wrap canvas{touch-action:none}
 <div id="play" hidden>
 <div id="top"><div id="info" class="big"></div><button id="pe">Prénom</button><button id="pr" hidden>↺ Replacer</button><button id="pq" hidden>Quitter</button></div>
 <div id="chef" hidden><div id="cho" hidden><h2>Où va-t-on ?</h2><div id="ctr"></div><div id="cba"><button id="cno">Retour</button><button id="chz">Au hasard</button><button class="go" id="cok"></button></div></div><div id="reg"><div id="codb" hidden><div><small>Code à donner</small><b id="codt" class="big"></b></div><button id="cinv">Inviter</button><div id="cjr"></div></div><button id="cch"><img id="cim" alt=""><span><b id="cnm" class="big"></b><small id="cds"></small><u>Changer de circuit</u></span></button><div class="jeu3"><div class="pas"><span>Manches</span><button id="cm-" aria-label="Moins">−</button><b id="cmn"></b><button id="cm+" aria-label="Plus">+</button></div><div class="pas" id="rcl"><span>Tours</span><button id="ct-" aria-label="Moins">−</button><b id="ctn"></b><button id="ct+" aria-label="Plus">+</button></div><div class="pas" id="rcb"><span>Voitures ordi</span><button id="cb-" aria-label="Moins">−</button><b id="cbn"></b><button id="cb+" aria-label="Plus">+</button></div></div><details><summary>Options</summary><div class="row"><span>Mode</span><div data-o="mode"></div></div><div class="row"><span>Caméra</span><div data-o="view"></div></div><div class="row"><span>Conduite</span><div data-o="auto"></div></div><div class="row tv"><span>Écran</span><div data-o="split"></div></div></details><button class="go" id="cgo">Démarrer</button></div></div>
-<div id="gars" hidden><div id="gv"><img id="gi" alt=""><div><b id="gn" class="big"></b><small id="gt"></small><div id="gb"></div></div></div><div id="gl"></div><div id="gc" role="group" aria-label="Couleur"></div><button class="go" id="gok">Choisir</button><button id="ggo" hidden>Lancer sans attendre</button></div>
+<div id="gars" hidden><div id="gv"><div class="tourne" id="gi3"><img id="gi" alt=""><canvas id="gic"></canvas></div><div><b id="gn" class="big"></b><small id="gt"></small><div id="gb"></div></div></div><div id="gl"></div><div id="gc" role="group" aria-label="Couleur"></div><button class="go" id="gok">Choisir</button><button id="ggo" hidden>Lancer sans attendre</button></div>
 <div id="suite" hidden><p id="sbil"></p><button class="go" id="sn">Circuit suivant</button><button id="sr">Rejouer</button><button id="sc">Choisir le circuit</button><button id="sm">Réglages</button></div>
 <div id="two"><div id="goL" role="button" aria-label="Gauche"><svg viewBox="0 0 100 100"><path d="M66 14 28 50 66 86"/></svg></div><div id="goR" role="button" aria-label="Droite"><svg viewBox="0 0 100 100"><path d="M34 14 72 50 34 86"/></svg></div></div>
 <div id="zones" hidden><div id="steer"><svg viewBox="0 0 300 100" fill="none" stroke="#1d1a2b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M45 20 12 50 45 80M255 20 288 50 255 80"/></svg><div id="knob"></div></div><div id="brake" class="big">Frein</div><div id="gas" class="big">Gaz</div></div>
 </div></main>
 
 <script src="qrcode.js"></script>
-<script src="circuits.js?v=27"></script>
-<script src="game.js?v=27"></script>
+<script src="circuits.js?v=28"></script>
+<script src="game.js?v=28"></script>
 </body></html>

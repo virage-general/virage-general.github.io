@@ -4,10 +4,11 @@ const SHARE='https://claude.ai/artifact/LFvu4bhSFwGXUZ2xYK9RMP'; // lien du jeu 
 const LOCAL=window.LOCAL_SERVER||null,$=i=>document.getElementById(i);
 const COL=['#ff5a4e','#35a7ff','#ffe14a','#52d273','#ff9c3a','#c58bff','#ff8fc7','#f4f4f4'];
 const BOTN=['Zélie','Turbo','Marcel','Pixel','Gaston','Olga','Bidule','Nino'];
-const load=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>no(new Error(f));document.head.append(s)});
+const LD={},load=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>{delete LD[f];no(new Error(f))};document.head.append(s)})); // un fichier n'est jamais chargé deux fois
+const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=17');await load('vitrine.js?v=28');VITRINE.go(f)}catch{}};
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=27;
+const VER=28;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Entre téléphones ----------
@@ -20,6 +21,11 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 const CLAUDE=!!window.claude?.use,WEB=!LOCAL&&!CLAUDE;
 const rtc=()=>new Promise(async ok=>{if(!window.Peer)await load('peerjs.min.js');ok()});
 const PCFG=window.PEER_CFG||{};
+/* canal rapide pour les positions et les appuis : un message perdu est oublié, le suivant le remplace. Rien ne s'accumule. */
+const rapide=(d,f)=>{try{const c=d.peerConnection.createDataChannel('v',{negotiated:true,id:77,ordered:false,maxRetransmits:0});c.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}f(m)};d.vite=c}catch{}};
+// une micro-coupure se répare presque toujours seule : on attend six secondes avant de considérer la liaison perdue
+const veille=(d,perdu)=>{let m;d.on('iceStateChanged',s=>{clearTimeout(m);if(s==='failed'||s==='closed')perdu();else if(s==='disconnected')m=setTimeout(perdu,6000)})};
+const viteOk=d=>d?.vite?.readyState==='open';
 async function connect(role,onPeer,onState,code){ // onPeer(id, présence ou null)
   if(LOCAL){let ws,me={};const open=()=>{ws=new WebSocket('ws://'+location.host+'/ws');
       ws.onopen=()=>{onState(true);ws.send(JSON.stringify(me))};
@@ -37,16 +43,16 @@ async function connect(role,onPeer,onState,code){ // onPeer(id, présence ou nul
     const open=()=>{let c;try{c=sessionStorage.getItem('vg-code')}catch{}if(!/^\d{4}$/.test(c||''))c=String(1000+Math.random()*9000|0);
       peer=new Peer(PRE+c,PCFG);
       peer.on('open',()=>{try{sessionStorage.setItem('vg-code',c)}catch{}onState(true,c)});
-      peer.on('connection',d=>{const id='r'+(++nb);d.on('open',()=>{conns.set(id,d);d.send(me)});d.on('data',p=>{if(p&&typeof p==='object')onPeer(id,p)});const end=()=>{if(conns.delete(id))onPeer(id,null)};d.on('close',end);d.on('error',end);d.on('iceStateChanged',s=>{if(s==='disconnected'||s==='failed')end()})});
+      peer.on('connection',d=>{const id='r'+(++nb);d.on('open',()=>{conns.set(id,d);d.send(me);rapide(d,p=>{if(p&&typeof p==='object'&&conns.has(id))onPeer(id,p)})});d.on('data',p=>{if(p&&typeof p==='object')onPeer(id,p)});const end=()=>{if(conns.delete(id))onPeer(id,null)};d.on('close',end);d.on('error',end);veille(d,end)});
       peer.on('disconnected',()=>{setTimeout(()=>{try{!peer.destroyed&&peer.reconnect()}catch{}},1500)});
       peer.on('error',e=>{if(e.type==='unavailable-id'){try{sessionStorage.removeItem('vg-code')}catch{}peer.destroy();setTimeout(open,300)}else if(e.type==='browser-incompatible')onState(null);else if(!peer.open&&!conns.size){onState(false);setTimeout(()=>{if(!peer.open){peer.destroy();open()}},4000)}})};open();
-    const f=p=>{Object.assign(me,p);for(const d of conns.values())if(d.open)d.send(me)};f.brut=p=>{for(const d of conns.values())if(d.open&&!((d.dataChannel?.bufferedAmount||0)>24e3))d.send(p)};f.nb=()=>conns.size;return f}
+    const f=p=>{Object.assign(me,p);for(const d of conns.values())if(d.open)d.send(me)};f.brut=p=>{const t=JSON.stringify(p);for(const d of conns.values())if(viteOk(d)){if(d.vite.bufferedAmount<16e3)d.vite.send(t)}else if(d.open&&!((d.dataChannel?.bufferedAmount||0)>24e3))d.send(p)};f.nb=()=>conns.size;return f}
   let conn=null,wait,vu=0;const retry=()=>{clearTimeout(wait);wait=setTimeout(open,1500)};let peer;
   function open(){try{peer?.destroy()}catch{}conn=null;peer=new Peer(PCFG);const my=peer;let dead=0;const lost=()=>{if(dead||my!==peer)return;dead=1;onState(false);onPeer('host',null);retry()};
     peer.on('open',()=>{conn=peer.connect(PRE+code,{serialization:'json'});const k=conn;setTimeout(()=>{if(!k.open)lost()},9000);
-      k.on('open',()=>{vu=1;onState(true);k.send(me)});k.on('data',p=>onPeer('host',p));k.on('close',lost);k.on('error',lost);k.on('iceStateChanged',s=>{if(s==='disconnected'||s==='failed')lost()})});
+      k.on('open',()=>{vu=1;onState(true);k.send(me);rapide(k,p=>{if(k===conn)onPeer('host',p)})});k.on('data',p=>onPeer('host',p));k.on('close',lost);k.on('error',lost);veille(k,lost)});
     peer.on('error',e=>e.type==='browser-incompatible'?onState(null):e.type==='peer-unavailable'&&!vu?(dead=1,onState('code')):lost())}open();
-  return p=>{Object.assign(me,p);if(conn?.open)conn.send(me)}
+  const env=p=>{Object.assign(me,p);if(conn?.open)conn.send(me)};env.vite=p=>{Object.assign(me,p);if(!viteOk(conn))return false;if(conn.vite.bufferedAmount<8e3)conn.vite.send(JSON.stringify(me));return true};return env
 }
 
 /* billet de voyage d'un circuit : photo, talon perforé, nom et ambiance */
@@ -77,7 +83,7 @@ function pad(code,solo){
   $('nm').value=String(me.n||'').slice(0,10);
   if(WEB){$('codr').hidden=false;$('autres').hidden=false;if(!code)try{code=sessionStorage.getItem('vg-salle')||''}catch{}$('codei').value=code||''}
   let relie=0;
-  let sq=Date.now()%1e9;const push=()=>joined&&send({q:++sq,r:'pad',id:pid,n:$('nm').value.trim(),s:inp.s,g:inp.g,b:inp.b,k:cmd,rs,cf,cn,rd,ver:VER,ct:performance.now(),...(auto_?{v:auto_[0],co:auto_[1]}:{})});
+  let sq=Date.now()%1e9;const push=v=>{if(!joined)return;const m={q:++sq,r:'pad',id:pid,n:$('nm').value.trim(),s:inp.s,g:inp.g,b:inp.b,k:cmd,rs,cf,cn,rd,ver:VER,ct:performance.now(),...(auto_?{v:auto_[0],co:auto_[1]}:{})};const ok=send.vite?.(m);if(!v||!ok)send(m)};
   const act=a=>{cmd=(Math.floor(cmd/10)+1)*10+a;push()};
   /* panneau de réglages du premier connecté : envoie toujours l'état complet, donc rien ne se perd */
   const set=(k,v)=>{if(!cf)return;cf={...cf,[k]:v};cn++;edited=Date.now();push();paint()};
@@ -105,12 +111,12 @@ function pad(code,solo){
     if(!p){hosts.delete(id);return status()}if(p.r==='f'){TEL?.f?.(p);return}if(p.r!=='host'){hosts.delete(id);return status()}
     const o=hosts.get(id);if(o&&o.t===p.t&&p.hq<o.hq)return;hosts.set(id,p);if(p.tel&&!TEL){TEL={role:'cli',id:pid,inp};host(0)}status();TEL?.recv?.(p)};
   const tel=()=>!!TEL;
-  const status=()=>{
+  let cleS='';const status=()=>{{const h=[...hosts.values()][0];if(TEL&&h?.ph==='race'){const c=JSON.stringify([on,h.ld,h.s?.[pid],h.gi,h.au,h.nb,h.l,h.ver,quit]);if(c===cleS)return;cleS=c}else cleS=''}
     const h=[...hosts.values()].sort((a,b)=>b.t-a.t)[0],info=t=>{$('info').textContent=t};
     $('st').textContent=on===null?"Connexion impossible ici. Utilisez le lien partagé avec votre compte Claude, ou la version Wi-Fi.":!on?'Connexion…':h?'Grand écran trouvé.':'En attente du grand écran…';
     const x=h&&h.s?.[pid],chef=!!(h&&x&&h.ld===pid),lob=h?.ph==='lobby',end=h?.ph==='end',run=!!h&&!lob&&!end,ok=!!(on&&h);
     $('chef').hidden=!(ok&&chef&&lob);$('suite').hidden=!(ok&&chef&&end)||tel();const gar=h?.ph==='garage',gv=!!(ok&&x&&(gar||lob&&!chef));chefG=chef;if(h?.ver)majPage(h.ver);if(gv&&auto_&&auto_[0]!==x[5]&&Date.now()-chx<4000)push();if(h){gi=h.gi|0;pris=(h.tk||[]).filter(c=>c!==x?.[2])}if(x&&x.length>5&&(!auto_||Date.now()-chx>4000&&(auto_[0]!==x[5]||auto_[1]!==x[2]))){if(!auto_||lob||gar)auto_=[x[5],x[2]]}
-    $('gars').hidden=!gv;if(gv){$('gok').hidden=!gar;voir()}const drive=$('chef').hidden&&$('suite').hidden&&!gv&&!(tel()&&(!x||!run||gar));$('pad').classList.toggle('jeu',tel()&&!!h&&!gv&&!lob&&!gar);$('codb').hidden=!(TEL?.role==='host'&&!TEL.seul);if(TEL?.role==='host'){$('codt').textContent=TEL.code||'…';const L=(h?.jr||[]).map(j=>j[0]+j[1]).join();if($('cjr').dataset.k!==L){$('cjr').dataset.k=L;$('cjr').textContent='';for(const [n,c] of h?.jr||[]){const e=document.createElement('span');e.style.background=COL[c];e.textContent=n;$('cjr').append(e)}}}for(const e of document.querySelectorAll('.tv'))e.hidden=tel();$('two').hidden=!drive||!auto;if($('two').hidden&&inp.s&&auto){ordre=[];gd(0)}$('zones').hidden=!drive||auto;
+    if($('gars').hidden===gv){$('gars').hidden=!gv;if(gv)vitrine(()=>$('gars').hidden||!auto_?[]:[{cv:$('gic'),m:auto_[0],c:auto_[1]}])}$('pad').classList.toggle('menu',!$('chef').hidden||!$('suite').hidden||gv);if(gv){$('gok').hidden=!gar;voir()}const drive=$('chef').hidden&&$('suite').hidden&&!gv&&!(tel()&&(!x||!run||gar));$('pad').classList.toggle('jeu',tel()&&!!h&&!gv&&!lob&&!gar);$('codb').hidden=!(TEL?.role==='host'&&!TEL.seul);if(TEL?.role==='host'){$('codt').textContent=TEL.code||'…';const L=(h?.jr||[]).map(j=>j[0]+j[1]).join();if($('cjr').dataset.k!==L){$('cjr').dataset.k=L;$('cjr').textContent='';for(const [n,c] of h?.jr||[]){const e=document.createElement('span');e.style.background=COL[c];e.textContent=n;$('cjr').append(e)}}}for(const e of document.querySelectorAll('.tv'))e.hidden=tel();$('two').hidden=!drive||!auto;if($('two').hidden&&inp.s&&auto){ordre=[];gd(0)}$('zones').hidden=!drive||auto;
     $('pe').hidden=!(ok&&lob)||tel();$('pr').hidden=!(ok&&x&&h.ph==='race'&&!x[3]);$('two').classList.toggle('attend',!!gar);$('pq').hidden=!(tel()||ok&&chef&&run);if(!run&&!tel())quit=0;if(!quit)$('pq').textContent='Quitter';
     if(!ok)return info(on===null?'Hors ligne':on?'Partie introuvable':'Connexion…');
     if(h.ph==='count'&&!cnt)try{navigator.vibrate?.(60)}catch{}cnt=h.ph==='count';
@@ -130,7 +136,7 @@ function pad(code,solo){
   const creer=seul=>{if(joined)return;TEL={role:'host',id:pid,inp,seul};if(seul&&!$('nm').value.trim())$('nm').value='Moi';store.set('vg-me',JSON.stringify({n:$('nm').value.trim().replace(/^Moi$/,''),a:auto_}));$('nm').blur();joined=true;$('form').hidden=true;$('play').hidden=false;relier();awake();status();host(0)};
   $('gCree').onclick=()=>creer(0);$('gSolo').onclick=()=>creer(1);
   $('cinv').onclick=()=>{const url=location.origin+location.pathname.replace(/index\.html$/,'')+'#'+(TEL.code||''),txt='Rejoins ma course Virage Général ! Code : '+(TEL.code||'');if(navigator.share)navigator.share({title:'Virage Général',text:txt,url}).catch(()=>{});else try{navigator.clipboard.writeText(txt+' '+url).then(()=>{$('cinv').textContent='Lien copié ✓';setTimeout(()=>{$('cinv').textContent='Inviter'},2000)})}catch{}};
-  setInterval(()=>{if(TEL?.role==='cli'&&joined&&document.visibilityState==='visible'){const h=[...hosts.values()][0];if(h&&(h.ph==='race'||h.ph==='count'))push()}},66);
+  setInterval(()=>{if(TEL?.role==='cli'&&joined&&document.visibilityState==='visible'){const h=[...hosts.values()][0];if(h&&(h.ph==='race'||h.ph==='count'))push(1)}},50);
   $('nm').onkeydown=$('codei').onkeydown=e=>{if(e.key==='Enter')$('enter').click()};$('codei').oninput=()=>{const v=$('codei').value.replace(/\D/g,'').slice(0,4);$('codei').value=v;if(v.length===4&&!$('nm').value)$('nm').focus()};
   $('pe').onclick=()=>{$('form').hidden=false;$('play').hidden=true};
   addEventListener('pointerdown',awake,{once:true});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){awake();push()}else{inp.s=inp.g=inp.b=0;push()}});
@@ -170,7 +176,7 @@ async function host(solo){
   sansZoom($('wrap'),'button,#res,#card');
   $('choose').hidden=true;$('host').hidden=false;$('load').hidden=false;
   const low=solo||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
-  try{if(!window.THREE)await load('three.min.js');if(!window.buildWorld)await load('monde.js?v=17');if(!window.buildPodium)await load('podium.js');if(!window.MUS)await load('musique.js');if(!window.MOT)await load('moteurs.js?v=25')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
+  try{await load('three.min.js');await load('monde.js?v=17');if(!window.buildPodium)await load('podium.js');if(!window.MUS)await load('musique.js');if(!window.MOT)await load('moteurs.js?v=28')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
   const cv=$('cv');let gl;
   try{gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch{$('load').textContent='Ce navigateur ne peut pas afficher la 3D. Essayez avec Chrome ou Safari à jour.';return}
   gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFShadowMap;gl.setScissorTest(true);
@@ -358,7 +364,7 @@ async function host(solo){
   function animate(dt){
     if(S.ph==='race')for(const c of cars)if(c.fin!=null&&c.finT==null){c.finT=time;if(!c.bot&&!c.p.gone){fete3.go(c,rank().indexOf(c)+1);if(!TEL||c.key===MOI)[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,i>2?.5:.14,.12,'triangle'),i*95))}}
     fete3.pas(dt);
-    for(const c of cars){c.ex*=Math.exp(-dt*15);c.ez*=Math.exp(-dt*15);c.rx=lerp(c.px,c.x,mix)+c.ex;c.rz=lerp(c.pz,c.z,mix)+c.ez;c.ry=lerp(c.py,c.y,mix);c.ra=c.pa+wrap(c.a-c.pa)*mix;if(CLI&&c.nx!==undefined){const e=Math.exp(-dt*8);c.nx*=e;c.nz*=e;c.na*=e;c.rx+=c.nx;c.rz+=c.nz;c.ra+=c.na}
+    for(const c of cars){c.ex*=Math.exp(-dt*15);c.ez*=Math.exp(-dt*15);c.rx=lerp(c.px,c.x,mix)+c.ex;c.rz=lerp(c.pz,c.z,mix)+c.ez;c.ry=lerp(c.py,c.y,mix);c.ra=c.pa+wrap(c.a-c.pa)*mix;if(CLI&&c.nx!==undefined){const e=Math.max(0,1-Math.min(8,18/(Math.hypot(c.nx,c.nz)+.01)+.6)*dt);c.nx*=e;c.nz*=e;c.na*=Math.exp(-dt*8);c.rx+=c.nx;c.rz+=c.nz;c.ra+=c.na}
       const o=c.o3,M=c.M,p=T.pts[c.k];o.position.set(c.rx,c.ry+.03,c.rz);o.rotation.set(0,-c.ra,Math.atan(c.sl)*Math.cos(c.a-p.a));
       o.visible=!c.ghost||Math.floor(c.ghost*9)%2===0;
       c.roll+=(-c.st*clamp(c.sp/45,0,1)*.11-c.roll)*Math.min(1,dt*9);M.body.rotation.x=c.roll+c.bump;const pit=(c.g?.022:0)-(c.b?.05:0);M.body.rotation.z+=(pit-M.body.rotation.z)*Math.min(1,dt*8);M.body.position.y=Math.sin(time*31+c.o)*.008*Math.min(1,c.sp/10+.4);
@@ -386,14 +392,14 @@ async function host(solo){
     if(ac){const L=[...new Set(TEL?focus():[...focus(),...H])].filter(c=>!c.p.gone).slice(0,4);MOT.maj(L.map(c=>({k:c.key,m:c.m,v:clamp(Math.abs(c.sp)/VEH[c.m].vmax,0,1.02),e:S.ph==='count'?(Math.sin(time*5+c.o)>.2?.35:.05):c.ef||0,g:clamp((c.slide-(c.m===1?3:7))/12,0,1)})),S.snd&&(S.ph==='race'||S.ph==='count'))}
   }
   function layout(){const r=$('wrap').getBoundingClientRect();if(!r.width||!r.height)return;dpr=Math.max(.6,Math.min(devicePixelRatio||1,2,Math.sqrt((low?.95e6:2.7e6)/(r.width*r.height)))*q2);gl.setPixelRatio(dpr);gl.setSize(r.width,r.height,false)}
-  let q2=clamp(+store.get('vg-q')||1,.55,1); // niveau d'image retenu : pas de nouveau réglage, donc pas d'à-coup, à la partie suivante
+  let q2=clamp(+store.get('vg-q')||(low?.84:1),.55,1); // niveau d'image retenu : pas de nouveau réglage, donc pas d'à-coup, à la partie suivante
   if(low||q2<=.6)gl.shadowMap.autoUpdate=false;
 
   /* tableau de course, reconstruit seulement quand le texte change */
   let hudKey='';
   /* carte du circuit : tracé préparé une fois, puis un rond par voiture. Même orientation que la caméra. */
   const cx2=$('carte').getContext('2d'),fond=document.createElement('canvas');let cle='',CP=null,cpas=0;
-  function carte(){const el=$('carte'),on=S.ph==='count'||S.ph==='race';if(el.hidden===on)el.hidden=!on;if(!on||!T||(cpas^=1))return;
+  function carte(){const el=$('carte'),on=S.ph==='count'||S.ph==='race';if(el.hidden===on)el.hidden=!on;if(!on||!T||(cpas=(cpas+1)%(TEL?4:2)))return;
     const st=$('wrap').clientWidth,sh=$('wrap').clientHeight,B=TEL?Math.round(clamp(Math.min(st,sh)*.31,96,170)):Math.round(clamp(Math.min(st*.22,sh*.4),108,380)),V=VUE[S.view],px=Math.min(2,devicePixelRatio||1),k=[S.tr,S.view,B,px].join();
     const X=(x,z)=>x*V.r[0]+z*V.r[1],Y=(x,z)=>x*V.f[0]+z*V.f[1];
     if(k!==cle){cle=k;const Q=T.pts.map(p=>[X(p.x,p.z),Y(p.x,p.z),p.et]),xs=Q.map(q=>q[0]),ys=Q.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),m=B*.09,e=(B-2*m)/Math.max(x1-x0,y1-y0),w=Math.round((x1-x0)*e+2*m),h=Math.round((y1-y0)*e+2*m);
@@ -403,7 +409,7 @@ async function host(solo){
       trait(0,N,'round');for(let i=0;i<N;i++)if(Q[i][2]&&!Q[(i+N-1)%N][2]){let j=i;while(Q[(j+1)%N][2]&&j<i+N)j++;trait(i,j,'butt')} // les étages passent par-dessus
       const a=P(Q[0]),b=P(Q[2]),g=Math.atan2(b[1]-a[1],b[0]-a[0]),u=l*.42;c.save();c.translate(...a);c.rotate(g);for(let i=0;i<2;i++)for(let j=-2;j<2;j++){c.fillStyle=(i+j)&1?'#fff':'#1d1a2b';c.fillRect((i-1)*u,j*u,u,u)}c.restore()}
     // une voiture passe derrière la carte : la carte s'efface pour la laisser voir
-    if(views.length===1&&views[0].cam){let d=0;const X0=el.offsetLeft-16,Y0=el.offsetTop-16,X1=X0+el.offsetWidth+32,Y1=Y0+el.offsetHeight+32;for(const c of cars)if(!c.bot&&!c.p.gone){PJ.set(c.rx,c.ry+1,c.rz).project(views[0].cam);const a=(PJ.x+1)/2*st,b=(1-PJ.y)/2*sh;if(a>X0&&a<X1&&b>Y0&&b<Y1)d=1}if(!TEL&&fete3.age<2.4)d=1;el.classList.toggle('efface',!!d)}else el.classList.remove('efface');
+    if(!TEL&&views.length===1&&views[0].cam){let d=0;const X0=el.offsetLeft-16,Y0=el.offsetTop-16,X1=X0+el.offsetWidth+32,Y1=Y0+el.offsetHeight+32;for(const c of cars)if(!c.bot&&!c.p.gone){PJ.set(c.rx,c.ry+1,c.rz).project(views[0].cam);const a=(PJ.x+1)/2*st,b=(1-PJ.y)/2*sh;if(a>X0&&a<X1&&b>Y0&&b<Y1)d=1}if(!TEL&&fete3.age<2.4)d=1;el.classList.toggle('efface',!!d)}else el.classList.remove('efface');
     const {x0,y0,e,m}=CP;cx2.setTransform(1,0,0,1,0,0);cx2.clearRect(0,0,el.width,el.height);cx2.drawImage(fond,0,0);cx2.setTransform(px,0,0,px,0,0);cx2.textAlign='center';cx2.textBaseline='middle';
     for(const c of rank().reverse().sort((a,b)=>(b.bot?1:0)-(a.bot?1:0))){const x=(X(c.rx,c.rz)-x0)*e+m,y=(Y(c.rx,c.rz)-y0)*e+m,R=B*(c.bot?.026:.045);cx2.globalAlpha=c.p.gone?.4:1;cx2.beginPath();cx2.arc(x,y,R,0,7);cx2.fillStyle=COL[c.c];cx2.fill();cx2.lineWidth=B*.011;cx2.strokeStyle='#1d1a2b';cx2.stroke();
       if(!c.bot){cx2.fillStyle='#1d1a2b';cx2.font='800 '+(R*1.35)+'px Outfit,sans-serif';cx2.fillText([...(c.n||'?')][0].toUpperCase(),x,y+R*.08)}}cx2.globalAlpha=1}
@@ -438,13 +444,14 @@ async function host(solo){
     cars.forEach((c,i)=>{const l=p.L[i];c.maxLap=l[12];c.best=l[13];c.fin=l[14]||null;c.p.gone=!!l[17];const X=c.rx??c.x,Z=c.rz??c.z,A=c.ra??c.a;c.nx=c.nx||0;c.nz=c.nz||0;c.na=c.na||0;
       if(i===im&&c.fin==null){const h=l[16]&&passe(l[16]);if(!h){if(!hist.length||S.ph==='count')return;}
         const dx=h?l[0]-h[1]:99,dz=h?l[1]-h[2]:99,d=Math.hypot(dx,dz);
-        if(d<13){const k=d>5?.35:.16,ka=wrap(l[2]-h[3])*k,kl=((S.auto?l[8]:l[3]*Math.cos(l[2])+l[4]*Math.sin(l[2]))-h[4])*k;if(!S.auto){c.vx+=Math.cos(c.a)*kl;c.vz+=Math.sin(c.a)*kl}c.x+=dx*k;c.px+=dx*k;c.z+=dz*k;c.pz+=dz*k;c.a+=ka;c.pa+=ka;c.al+=kl;c.nx-=dx*k;c.nz-=dz*k;c.na-=ka;for(const q of hist){q[1]+=dx*k;q[2]+=dz*k;q[3]+=ka;q[4]+=kl}c.prog=l[11]+l[7]+wrapN(c.k-l[7]);if(l[15]>c.ghost)c.ghost=l[15];return}
+        if(d<26){const k=d>9?.3:d>4?.2:.12,ka=wrap(l[2]-h[3])*k,kl=((S.auto?l[8]:l[3]*Math.cos(l[2])+l[4]*Math.sin(l[2]))-h[4])*k;if(!S.auto){c.vx+=Math.cos(c.a)*kl;c.vz+=Math.sin(c.a)*kl}c.x+=dx*k;c.px+=dx*k;c.z+=dz*k;c.pz+=dz*k;c.a+=ka;c.pa+=ka;c.al+=kl;c.nx-=dx*k;c.nz-=dz*k;c.na-=ka;for(const q of hist){q[1]+=dx*k;q[2]+=dz*k;q[3]+=ka;q[4]+=kl}c.prog=l[11]+l[7]+wrapN(c.k-l[7]);if(l[15]>c.ghost)c.ghost=l[15];return}
         hist=[]}
       if(i!==im){c.p.s=l[10];c.p.g=l[18];c.p.b=l[19]}c.ghost=l[15];pose(c,l);c.prog=l[11]+l[7];c.vX=X;c.vZ=Z;c.vA=A;loin.push(c)});
     if(S.ph==='race')for(let k=Math.round(avc*120);k>0;k--)step(1/120,loin);
-    for(const c of loin){const x=c.vX-c.x,z=c.vZ-c.z;if(x*x+z*z>200)c.nx=c.nz=c.na=0;else{c.nx=x;c.nz=z;c.na=wrap(c.vA-c.a)}}}
+    for(const c of loin){const x=c.vX-c.x,z=c.vZ-c.z;if(x*x+z*z>900)c.nx=c.nz=c.na=0;else{c.nx=x;c.nz=z;c.na=wrap(c.vA-c.a)}}}
   function avance(now,dt){if(!Wd||S.ph!=='race'&&S.ph!=='count')return;const c=cars.find(c=>c.key===MOI);if(c&&TEL.inp){c.p.s=TEL.inp.s;c.p.g=TEL.inp.g;c.p.b=TEL.inp.b}
-    const att=now-vu;if(att>2500&&now-pauseT>1000){pauseT=now;$('info').textContent='En pause…'}if(att>700&&S.ph==='race'){rest=0;mix=1;return} // plus de nouvelles du créateur : on attend sans dériver
+    const att=now-vu;if(att>2500&&now-pauseT>1000){pauseT=now;$('info').textContent='En pause…'}if(att>2200&&S.ph==='race'){rest=0;mix=1;return} // plus de nouvelles du créateur : on attend sans dériver
+    if(att>280&&S.auto)for(const o of cars)if(o!==c&&!o.bot)o.p.s=0; // sans nouvelles, les autres suivent la route
     rest+=dt;while(rest>=1/120){rest-=1/120;if(S.ph!=='count')S.t+=1/120;step(1/120)}mix=rest*120;
     if(c){hist.push([now-rest*1000,c.x,c.z,c.a,S.auto?c.al||0:c.sp]);if(hist.length>90)hist.shift()}}
 
@@ -456,11 +463,11 @@ async function host(solo){
   function start(){if(['garage','count','race'].includes(S.ph))return;if(!Wd||loading){pend=1;return}if(solo&&!players.size)local('touch','Moi');
     if(coupeFinie()){S.n=0;S.champ.clear()}clearTimeout(S.tm);S.sel=0;finPodium();if(!active().length)return depart();S.ph='garage';S.gi=Date.now()%2e9|0;for(const p of players.values())p.ok=0;$('host').classList.add('race');$('hud').hidden=true;$('res').hidden=true;$('name').hidden=true;$('msg').textContent='';$('spd').textContent='';layout();spawn();views=[];garage();tell()}
   const change=(p,m,c)=>{m=clamp(m|0,0,3);c=freeCol(clamp(c|0,0,7),p.key);if(!['lobby','garage'].includes(S.ph)||m===p.m&&c===p.c)return;p.m=m;p.c=c;const q=cars.find(q=>q.p===p);if(q){q.m=m;q.c=c;dress(q)}sync();garage()};
-  const cartes=VEH.map((v,m)=>{const b=document.createElement('button'),im=new Image,h=document.createElement('b'),t=document.createElement('small'),d=document.createElement('div');b.className='veh';h.textContent=v.n;t.textContent=v.s;d.className='qui';b.append(im,h,t,barres(v),d);b.onclick=()=>{const p=sansTel();if(p)change(p,m,p.c)};$('garl').append(b);return{b,im,d}});
+  const cartes=VEH.map((v,m)=>{const b=document.createElement('button'),im=new Image,v3=document.createElement('div'),c3=document.createElement('canvas'),h=document.createElement('b'),t=document.createElement('small'),d=document.createElement('div');b.className='veh';h.textContent=v.n;t.textContent=v.s;d.className='qui';v3.className='tourne';v3.append(im,c3);b.append(v3,h,t,barres(v),d);b.onclick=()=>{const p=sansTel();if(p)change(p,m,p.c)};$('garl').append(b);return{b,im,d,c3}});
   const sansTel=()=>[...players.values()].filter(p=>!p.tel).pop();
   COL.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',COULEURS[i]);b.onclick=()=>{const p=sansTel();if(p)change(p,p.m,i)};$('garc').append(b)});$('garo').onclick=()=>{if(S.ph==='garage')depart()};
-  function garage(){const on=S.ph==='garage'&&!TEL;$('gar').hidden=!on;if(!on)return;const A=active(),L=sansTel(),tel=A.some(p=>p.tel);$('garo').hidden=tel;$('garc').hidden=!L;$('gart').hidden=!tel;
-    cartes.forEach((k,m)=>{const Q=A.filter(p=>p.m===m),u='autos/'+m+(Q[0]?.c??[0,1,2,7][m])+'.webp';if(k.u!==u)k.im.src=k.u=u;k.d.textContent='';for(const p of Q){const e=document.createElement('span');e.style.background=COL[p.c];e.textContent=p.n+(p.ok?' ✓':p.tel&&p.vieux?' : rechargez la page du téléphone':'');k.d.append(e)}k.b.setAttribute('aria-pressed',!!L&&L.m===m)});
+  function garage(){const on=S.ph==='garage'&&!TEL,av=$('gar').hidden;$('gar').hidden=!on;if(!on)return;if(av)vitrine(()=>$('gar').hidden?[]:cartes.map((k,m)=>({cv:k.c3,m,c:k.c})));const A=active(),L=sansTel(),tel=A.some(p=>p.tel);$('garo').hidden=tel;$('garc').hidden=!L;$('gart').hidden=!tel;
+    cartes.forEach((k,m)=>{const Q=A.filter(p=>p.m===m),u='autos/'+m+(Q[0]?.c??[0,1,2,7][m])+'.webp';if(k.u!==u)k.im.src=k.u=u;k.c=Q[0]?.c??[0,1,2,7][m];k.d.textContent='';for(const p of Q){const e=document.createElement('span');e.style.background=COL[p.c];e.textContent=p.n+(p.ok?' ✓':p.tel&&p.vieux?' : rechargez la page du téléphone':'');k.d.append(e)}k.b.setAttribute('aria-pressed',!!L&&L.m===m)});
     [...$('garc').children].forEach((b,i)=>{b.setAttribute('aria-pressed',!!L&&L.c===i);b.disabled=!!L&&A.some(p=>p!==L&&p.c===i)})}
   function depart(){if(S.ph==='count'||S.ph==='race')return;finPodium();S.ph='count';garage();S.cd=3.3;feux(0);S.t=0;S.first=0;S.last=9;hudKey='';$('host').classList.add('race');$('hud').hidden=false;$('res').hidden=true;$('name').hidden=true;layout();spawn();views=[];tell()}
   const finPodium=()=>{$('msg').className='big';if(S.pod){S.pod.dispose();S.pod=null}$('podt').hidden=true;$('host').classList.remove('fini')};
@@ -541,9 +548,10 @@ async function host(solo){
     if(raw<.25&&Wd&&document.visibilityState==='visible'){avg+=(raw-avg)*.02;if((settle+=raw)>1.6&&avg>.0205&&q2>.5){q2=q2>.9?.84:q2>.8?.7:.55;gl.shadowMap.autoUpdate=!low&&q2>.6;store.set('vg-q',q2);settle=0;layout()}} // allège l'image sur un appareil lent
     const cache=TEL&&(S.ph==='lobby'||S.ph==='garage'); // un panneau recouvre la course : rien à calculer ni à dessiner
     if(S.ph==='garage'&&!CLI){const A=active().filter(p=>p.tel&&!p.vieux),n=A.filter(p=>p.ok).length,t=n+' / '+A.length+' prêts';if($('gart').textContent!==t)$('gart').textContent=t;if(A.length&&n===A.length)depart()}
-    if(S.ph==='count'){S.cd-=dt;const n=S.cd>2.6?0:S.cd>1.6?1:S.cd>.6?2:3;if(n!==S.last){S.last=n;feux(n);if(n)sonFeu(n===3)}if(n===3){S.ph='race';tell();setTimeout(()=>{if(S.ph==='race')feux(-1)},1300)}}
-    if(CLI)avance(now,dt);else if(Wd&&!cache){rest+=dt;while(rest>=1/120){rest-=1/120;if(S.ph!=='count')S.t+=1/120;step(1/120)}mix=rest*120;gather(dt)}
-    if(TEL&&!CLI&&(S.ph==='race'||S.ph==='count')&&(tf+=dt)>(send.nb?.()>4?.066:.05)){tf=0;photo()}
+    const vrai=TEL?Math.min(.4,raw):dt; // un téléphone qui ralentit un instant rattrape, au lieu de tirer tout le monde en arrière
+    if(S.ph==='count'){S.cd-=vrai;const n=S.cd>2.6?0:S.cd>1.6?1:S.cd>.6?2:3;if(n!==S.last){S.last=n;feux(n);if(n)sonFeu(n===3)}if(n===3){S.ph='race';tell();setTimeout(()=>{if(S.ph==='race')feux(-1)},1300)}}
+    if(CLI)avance(now,vrai);else if(Wd&&!cache){rest+=vrai;while(rest>=1/120){rest-=1/120;if(S.ph!=='count')S.t+=1/120;step(1/120)}mix=rest*120;gather(dt)}
+    if(TEL&&!CLI&&(S.ph==='race'||S.ph==='count')&&(tf+=raw)>.045){tf=0;photo()}
     if(S.ph==='race'&&!CLI){const hu=cars.filter(c=>!c.bot&&!c.p.gone),fete=hu.some(c=>c.fin!=null&&(c.finT==null||enFete(c)));if(S.mode==='C'?S.t>150:S.first&&(S.t-S.first>32||!fete&&(cars.every(c=>c.fin!=null)||hu.length&&hu.every(c=>c.fin!=null))))finish()}
     if(!window.__pause&&!cache)render(dt);carte();if((tick+=dt)>.2){tick=0;hud();musique();if(T)tell()}requestAnimationFrame(frame)}
   new ResizeObserver(()=>layout()).observe($('wrap'));
