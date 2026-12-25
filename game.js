@@ -65,7 +65,7 @@ function pad(code){
   $('nm').value=String(me.n||'').slice(0,10);
   if(WEB){$('codr').hidden=false;$('autres').hidden=false;if(!code)try{code=sessionStorage.getItem('vg-salle')||''}catch{}$('codei').value=code||''}
   let relie=0;
-  const push=()=>joined&&send({r:'pad',id:pid,n:$('nm').value.trim(),s:inp.s,g:inp.g,b:inp.b,k:cmd,rs,cf,cn});
+  let sq=Date.now()%1e9;const push=()=>joined&&send({q:++sq,r:'pad',id:pid,n:$('nm').value.trim(),s:inp.s,g:inp.g,b:inp.b,k:cmd,rs,cf,cn});
   const act=a=>{cmd=(Math.floor(cmd/10)+1)*10+a;push()};
   /* panneau de réglages du premier connecté : envoie toujours l'état complet, donc rien ne se perd */
   const set=(k,v)=>{if(!cf)return;cf={...cf,[k]:v};cn++;edited=Date.now();push();paint()};
@@ -131,8 +131,8 @@ function pad(code){
 async function host(solo){
   sansZoom($('wrap'),'button,#res,#card');
   $('choose').hidden=true;$('host').hidden=false;$('load').hidden=false;
-  const low=solo||matchMedia('(pointer:coarse)').matches&&innerWidth<900;
-  try{if(!window.THREE)await load('three.min.js');if(!window.buildWorld)await load('monde.js');if(!window.buildPodium)await load('podium.js');if(!window.MUS)await load('musique.js')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
+  const low=solo||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
+  try{if(!window.THREE)await load('three.min.js');if(!window.buildWorld)await load('monde.js?v=15');if(!window.buildPodium)await load('podium.js');if(!window.MUS)await load('musique.js')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
   const cv=$('cv');let gl;
   try{gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch{$('load').textContent='Ce navigateur ne peut pas afficher la 3D. Essayez avec Chrome ou Safari à jour.';return}
   gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFShadowMap;gl.setScissorTest(true);
@@ -231,7 +231,7 @@ async function host(solo){
     const run=S.ph!=='count';
     for(const c of cars){
       if(c.bot||c.p.gone||c.fin!=null)ai(c);else if(S.auto){ // conduite simplifiée : la voiture avance seule, toujours à la même vitesse
-        if(S.ph==='lobby'&&!c.p.s)ai(c);else{c.st+=(c.p.s-c.st)*Math.min(1,dt*(c.p.s?26:34));c.g=1;c.b=0;
+        if(S.ph==='lobby'&&!c.p.s)ai(c);else{c.st+=(c.p.s-c.st)*Math.min(1,dt*(c.p.s?55:60));c.g=1;c.b=0;
           c.wrong=Math.abs(wrap(c.a-T.pts[c.k].a))>1.8?(c.wrong||0)+dt:0;if(c.wrong>1.2&&run){toTrack(c,c.k);c.wrong=0}}}
       else{c.st+=(c.p.s-c.st)*Math.min(1,dt*13);c.g=c.p.g;c.b=c.p.b}
       if(c.fin!=null)c.g*=.6;if(!run)c.g=c.b=0;
@@ -272,17 +272,22 @@ async function host(solo){
   function camera(v,L,dt,asp){
     // cadrage : boîte de toutes les voitures suivies, dans le plan de l'écran, avec anticipation
     const V=VUE[S.view],[ra,rb]=V.r,[fa,fb]=V.f,SP=Math.sin(V.p),CP=Math.cos(V.p),Z=CAMS[S.cam][1]*V.z;
-    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,gy=0;for(const c of L){const px=c.rx+c.vx*.42,pz=c.rz+c.vz*.42;gy+=c.ry/L.length;for(const [x,y,z] of [[c.rx,c.ry,c.rz],[px,c.ry,pz]]){const r=x*ra+z*rb,u=-(x*fa+z*fb)*SP+y*CP;x0=Math.min(x0,r);x1=Math.max(x1,r);y0=Math.min(y0,u);y1=Math.max(y1,u)}}
-    const H=Math.min(150,Math.max(Z,y1-y0+24,(x1-x0+32)/asp,Z*.85/asp)),cx=(x0+x1)/2,cy=(y0+y1)/2+(V.fov?H*.03:0);
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,gy=0;for(const c of L){const px=c.rx+c.vx*.5,pz=c.rz+c.vz*.5;gy+=c.ry/L.length;for(const [x,y,z] of [[c.rx,c.ry,c.rz],[px,c.ry,pz]]){const r=x*ra+z*rb,u=-(x*fa+z*fb)*SP+y*CP;x0=Math.min(x0,r);x1=Math.max(x1,r);y0=Math.min(y0,u);y1=Math.max(y1,u)}}
+    const MAX=210,H=Math.min(MAX,Math.max(Z,y1-y0+26,(x1-x0+34)/asp,Z*.85/asp)),cx=(x0+x1)/2,cy=(y0+y1)/2+(V.fov?H*.03:0);
     if(!v.cam||v.view!==S.view){v.view=S.view;v.cam=V.fov?new THREE.PerspectiveCamera(V.fov,asp,20,1200):new THREE.OrthographicCamera(-1,1,1,-1,1,1400);v.r=cx;v.u=cy;v.h=H;v.gy=gy;v.r_=v.u_=v.h_=v.gy_=0;v.look=new THREE.Vector3}
-    damp(v,'r',cx,.42,dt);damp(v,'u',cy,.42,dt);damp(v,'h',H,H>v.h?.6:1.3,dt);damp(v,'gy',gy,.6,dt);
+    const large=H>v.h; // on s'éloigne vite, on se rapproche doucement
+    damp(v,'r',cx,large?.26:.38,dt);damp(v,'u',cy,large?.26:.38,dt);damp(v,'h',H,large?.2:1.4,dt);damp(v,'gy',gy,.5,dt);
+    // filet de sécurité : si une voiture touche malgré tout le bord, le champ s'ouvre jusqu'à elle
+    {let m=0;for(const c of L){const x=c.rx*ra+c.rz*rb,u=-(c.rx*fa+c.rz*fb)*SP+c.ry*CP;m=Math.max(m,(Math.abs(x-v.r)+7)*2/asp*(V.fov?1.06:1),(Math.abs(u-v.u)+6)*2*(V.fov?1.08:1))}m=Math.min(m,MAX);if(m>v.h){v.h+=(m-v.h)*Math.min(1,dt*14);v.h_=Math.max(v.h_||0,0)}}
     const s=-(v.u-v.gy*CP)/SP;v.look.set(v.r*ra+s*fa,v.gy,v.r*rb+s*fb);const c=v.cam,D=V.fov?v.h/2/Math.tan(V.fov*Math.PI/360):520;c.position.set(v.look.x+fa*CP*D,v.look.y+SP*D,v.look.z+fb*CP*D);c.up.set(0,1,0);c.lookAt(v.look);
     if(V.fov)c.aspect=asp;else{c.top=v.h/2;c.bottom=-v.h/2;c.right=v.h*asp/2;c.left=-c.right}c.updateProjectionMatrix();
   }
   // écran commun : un joueur trop loin derrière est ramené dans le groupe
   const PJ=new THREE.Vector3();
   function gather(dt){if(S.ph!=='race'||S.split||S.mode==='C'||S.t<4)return;const H=cars.filter(c=>!c.bot&&!c.p.gone&&c.fin==null),m=views[0]?.cam;if(H.length<2||!m)return;const lead=Math.max(...H.map(c=>c.prog)),ld=H.find(c=>c.prog===lead);
-    for(const c of H){PJ.set(c.x,c.y+1,c.z).project(m);const out=Math.abs(PJ.x)>1.01||Math.abs(PJ.y)>1.01;if(c!==ld&&out&&lead-c.prog>20){c.far+=dt;if(c.far>.6){toTrack(c,ld.k-18,(Math.random()-.5)*10);const v=ld.sp||VIT;c.vx=Math.cos(c.a)*v;c.vz=Math.sin(c.a)*v;puff(c.x,c.y+1,c.z,0,2,0,.7,6,'#ffffff')}}else c.far=0}}
+    // dès que quelqu'un sort du cadre (devant ou derrière), c'est le dernier qui revient dans le groupe
+    let dehors=0;for(const c of H){PJ.set(c.rx,c.ry+1,c.rz).project(m);c.hors=Math.abs(PJ.x)>.99||Math.abs(PJ.y)>.99;if(c.hors)dehors=1}const der=H.reduce((a,b)=>b.prog<a.prog?b:a);
+    for(const c of H){if(c!==ld&&lead-c.prog>20&&(c.hors||dehors&&c===der)){c.far+=dt;if(c.far>.3){toTrack(c,ld.k-14,(Math.random()-.5)*10);const v=ld.sp||VIT;c.vx=Math.cos(c.a)*v;c.vz=Math.sin(c.a)*v;puff(c.x,c.y+1,c.z,0,2,0,.7,6,'#ffffff')}}else c.far=0}}
   let mix=1;
   function animate(dt){
     for(const c of cars){c.ex*=Math.exp(-dt*15);c.ez*=Math.exp(-dt*15);c.rx=lerp(c.px,c.x,mix)+c.ex;c.rz=lerp(c.pz,c.z,mix)+c.ez;c.ry=lerp(c.py,c.y,mix);c.ra=c.pa+wrap(c.a-c.pa)*mix;
@@ -299,7 +304,7 @@ async function host(solo){
   const lD=new THREE.Vector3,lX=new THREE.Vector3,lY=new THREE.Vector3,lT=new THREE.Vector3;
   let pair=0; // appareil lent : ombres recalculées une image sur deux
   function render(dt){
-    if(!Wd)return;const w=cv.width,h=cv.height;if(!w||!h)return;if(S.pod){S.pod.render(gl,dt,w,h,dpr,!$('res').hidden);if(S.pod.t>5.4&&$('res').hidden){$('podt').hidden=true;$('res').hidden=false}if(eng)eng.g.gain.setTargetAtTime(0,ac.currentTime,.1);return}time+=dt;animate(dt);
+    if(!Wd)return;const w=cv.width,h=cv.height;if(!w||!h)return;if(S.pod){gl.shadowMap.needsUpdate=true;S.pod.render(gl,dt,w,h,dpr,!$('res').hidden);if(S.pod.t>5.4&&$('res').hidden){$('podt').hidden=true;$('res').hidden=false}if(eng)eng.g.gain.setTargetAtTime(0,ac.currentTime,.1);return}time+=dt;animate(dt);
     const H=cars.filter(c=>!c.bot&&!c.p.gone),n=S.split&&S.ph!=='lobby'&&H.length>1&&H.length<5?H.length:1,cols=n>1?(n===2&&w<h?1:2):1,rows=Math.ceil(n/cols);
     while(views.length<n)views.push({});views.length=n;const B=Wd.B;
     for(let i=0;i<n;i++){const v=views[i],W=w/cols*(n===3&&i===2?2:1),Q0=h/rows,X=(i%cols)*w/cols,Y=h-Q0*((i/cols|0)+1);camera(v,n>1?[H[i]]:focus(),dt,W/Q0);
@@ -312,8 +317,9 @@ async function host(solo){
     // moteur : suit la voiture de tête du groupe
     if(eng&&ac.state==='running'){const L=focus()[0],on=S.snd&&(S.ph==='race'||S.ph==='count')&&L&&!L.bot,s=L?Math.abs(L.sp):0,q=52+(s%17)*4.2+s*1.7;eng.o.frequency.setTargetAtTime(q,ac.currentTime,.05);eng.o2.frequency.setTargetAtTime(q*.5,ac.currentTime,.05);eng.f.frequency.setTargetAtTime(260+s*14,ac.currentTime,.08);eng.g.gain.setTargetAtTime(on?.028+(L.g?.018:0):0,ac.currentTime,.08)}
   }
-  function layout(){const r=$('wrap').getBoundingClientRect();if(!r.width||!r.height)return;dpr=Math.max(.6,Math.min(devicePixelRatio||1,2,Math.sqrt((low?1.2e6:2.7e6)/(r.width*r.height)))*q2);gl.setPixelRatio(dpr);gl.setSize(r.width,r.height,false)}
-  let q2=1;
+  function layout(){const r=$('wrap').getBoundingClientRect();if(!r.width||!r.height)return;dpr=Math.max(.6,Math.min(devicePixelRatio||1,2,Math.sqrt((low?.95e6:2.7e6)/(r.width*r.height)))*q2);gl.setPixelRatio(dpr);gl.setSize(r.width,r.height,false)}
+  let q2=clamp(+store.get('vg-q')||1,.55,1); // niveau d'image retenu : pas de nouveau réglage, donc pas d'à-coup, à la partie suivante
+  if(low||q2<=.6)gl.shadowMap.autoUpdate=false;
 
   /* tableau de course, reconstruit seulement quand le texte change */
   let hudKey='';
@@ -384,7 +390,8 @@ async function host(solo){
     if(!q){if(players.size>=8)return;const c=freeCol(0,pid);q={key:pid,n,c,m:c%6,s:0,g:0,b:0,tel:1};players.set(k,q);if(S.ph==='lobby'&&Wd&&!loading)spawn();sync();beep(660,.1)}
     else if(q.gone){q.gone=false;sync()}
     if(q.n!==n){q.n=n;for(const x of cars)if(x.p===q){x.n=n;dress(x)}sync()}
-    peerKey.set(id,k);q.s=clamp(+p.s||0,-1,1);q.g=p.g?1:0;q.b=p.b?1:0;
+    peerKey.set(id,k);if(p.q){const e=(q.lq||0)-p.q;if(e>0&&e<5e4)return;q.lq=p.q} // message arrivé en retard : on garde le plus récent
+    q.s=clamp(+p.s||0,-1,1);q.g=p.g?1:0;q.b=p.b?1:0;
     const o=cmds.get(k),cm=p.k|0;cmds.set(k,cm);const nr=p.rs|0;if(q.rs===undefined)q.rs=nr;else if(nr!==q.rs){q.rs=nr;replace(q)}
     if(leader()!==q)return;if(p.cf&&typeof p.cf==='object'&&(p.cn|0)!==(q.cn|0)){q.cn=p.cn|0;apply(p.cf)}
     if(o!==undefined&&cm!==o){const a=cm%10;if(a===2){if(S.ph==='lobby')start();else if(S.ph==='end')nextT()}if(a===3&&S.ph==='end')start();if(a===4&&S.ph!=='lobby')lobby();if(a===5&&S.ph==='end'){lobby(1);choix(1)}}
@@ -399,7 +406,7 @@ async function host(solo){
   /* boucle */
   let last=performance.now(),rest=0,tick=0,avg=.016,settle=0;
   function frame(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;
-    if(raw<.25&&Wd&&document.visibilityState==='visible'){avg+=(raw-avg)*.02;if((settle+=raw)>1.6&&avg>.0205&&q2>.5){q2=q2>.9?.84:q2>.8?.7:.55;gl.shadowMap.autoUpdate=q2>.6;settle=0;layout()}} // allège l'image sur un appareil lent
+    if(raw<.25&&Wd&&document.visibilityState==='visible'){avg+=(raw-avg)*.02;if((settle+=raw)>1.6&&avg>.0205&&q2>.5){q2=q2>.9?.84:q2>.8?.7:.55;gl.shadowMap.autoUpdate=!low&&q2>.6;store.set('vg-q',q2);settle=0;layout()}} // allège l'image sur un appareil lent
     if(S.ph==='count'){S.cd-=dt;const n=Math.min(3,Math.ceil(S.cd-.6));if(n!==S.last){S.last=n;$('msg').textContent=n>0?n:'Partez !';beep(n>0?440:880,n>0?.15:.5,.15)}if(S.cd<=.6){S.ph='race';tell();setTimeout(()=>{if(S.ph==='race')$('msg').textContent=''},800)}}
     if(Wd){rest+=dt;while(rest>=1/120){rest-=1/120;if(S.ph!=='count')S.t+=1/120;step(1/120)}mix=rest*120;gather(dt)}
     if(S.ph==='race'){if(S.mode==='C'?S.t>150:cars.every(c=>c.fin!=null)||S.first&&(S.t-S.first>30||cars.filter(c=>!c.bot&&!c.p.gone).every(c=>c.fin!=null)&&cars.some(c=>!c.bot)&&S.t-S.first>3))finish()}
