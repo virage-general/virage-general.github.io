@@ -107,7 +107,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 </section>
 <section id="stage">
 <div id="hud" hidden></div>
-<div id="wrap"><canvas id="cv"></canvas><div id="name" class="big"></div><div id="spd" class="big"></div><canvas id="fete" hidden></canvas><div id="msg" class="big"></div><div id="feux" role="img"><i></i><i></i><i></i></div><div id="load" class="big" hidden>Chargement des circuits…</div><div id="thumb" hidden><span>◀ Tourner ▶</span><span>Accélérer</span></div>
+<div id="wrap"><canvas id="cv"></canvas><div id="name" class="big"></div><div id="spd" class="big"></div><canvas id="carte" aria-label="Carte du circuit" hidden></canvas><canvas id="fete" hidden></canvas><div id="msg" class="big"></div><div id="feux" role="img"><i></i><i></i><i></i></div><div id="load" class="big" hidden>Chargement des circuits…</div><div id="thumb" hidden><span>◀ Tourner ▶</span><span>Accélérer</span></div>
 <div id="podt" class="big" hidden></div>
 <div id="res" hidden><div id="card"><h2 id="rt"></h2><p id="rs"></p><ol id="rl"></ol><div id="rg" hidden><h3 id="rgt"></h3><ol id="rgl"></ol></div><p id="resw" hidden></p><div class="row" id="resb"><button class="go" id="next" style="flex:1">Circuit suivant</button><button id="again">Rejouer</button><button id="autre">Choisir</button><button id="menu">Menu</button></div></div></div>
 <button id="sonb" hidden>Cliquez ici une fois pour activer la musique</button></div>
@@ -144,6 +144,8 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 @media(orientation:portrait){#zones{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}#steer{grid-column:1/3}}
 /* hébergement gratuit Netlify : une bande libre en bas pour son badge, qui ne recouvre plus aucun bouton */
 html.badge #pad{height:calc(100% - 62px)}
+/* carte du circuit */
+#carte{position:absolute;left:14px;bottom:14px;background:#1d1a2b8c;border-radius:14px;pointer-events:none}#carte{transition:opacity .25s}#carte.efface{opacity:.22}#carte[hidden]{display:none}#wrap:has(#thumb:not([hidden])) #carte{bottom:auto;top:10px}
 /* arrivée */
 #fete{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#fete[hidden]{display:none}
 #msg.gagne b,#msg.gagne span{display:block;font-weight:400}#msg.gagne b{font-size:clamp(34px,7vw,120px)}#msg.gagne span{font-size:clamp(20px,3.4vw,58px);margin-top:.2em}#msg.gagne div{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.3);opacity:0}}
@@ -185,6 +187,6 @@ html,body{overscroll-behavior:none}#wrap,#wrap canvas{touch-action:none}
 </div></main>
 
 <script src="qrcode.js"></script>
-<script src="circuits.js?v=23"></script>
-<script src="game.js?v=23"></script>
+<script src="circuits.js?v=24"></script>
+<script src="game.js?v=24"></script>
 </body></html>

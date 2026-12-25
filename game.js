@@ -7,7 +7,7 @@ const BOTN=['Zélie','Turbo','Marcel','Pixel','Gaston','Olga','Bidule','Nino'];
 const load=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>no(new Error(f));document.head.append(s)});
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=23;
+const VER=24;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Réseau ----------
@@ -347,6 +347,22 @@ async function host(solo){
 
   /* tableau de course, reconstruit seulement quand le texte change */
   let hudKey='';
+  /* carte du circuit : tracé préparé une fois, puis un rond par voiture. Même orientation que la caméra. */
+  const cx2=$('carte').getContext('2d'),fond=document.createElement('canvas');let cle='',CP=null,cpas=0;
+  function carte(){const el=$('carte'),on=S.ph==='count'||S.ph==='race';if(el.hidden===on)el.hidden=!on;if(!on||!T||(cpas^=1))return;
+    const st=$('wrap').clientWidth,sh=$('wrap').clientHeight,B=Math.round(clamp(Math.min(st*.22,sh*.4),108,380)),V=VUE[S.view],px=Math.min(2,devicePixelRatio||1),k=[S.tr,S.view,B,px].join();
+    const X=(x,z)=>x*V.r[0]+z*V.r[1],Y=(x,z)=>x*V.f[0]+z*V.f[1];
+    if(k!==cle){cle=k;const Q=T.pts.map(p=>[X(p.x,p.z),Y(p.x,p.z),p.et]),xs=Q.map(q=>q[0]),ys=Q.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),m=B*.09,e=(B-2*m)/Math.max(x1-x0,y1-y0),w=Math.round((x1-x0)*e+2*m),h=Math.round((y1-y0)*e+2*m);
+      CP={x0,y0,e,m,B,px};el.width=fond.width=w*px;el.height=fond.height=h*px;el.style.width=w+'px';el.style.height=h+'px';
+      const c=fond.getContext('2d'),P=q=>[(q[0]-x0)*e+m,(q[1]-y0)*e+m],N=Q.length,l=B*.036;c.setTransform(px,0,0,px,0,0);c.lineJoin='round';
+      const trait=(a,b,cap)=>{const L=[];for(let i=a;i<=b;i++)L.push(P(Q[i%N]));for(const [q,o] of [['#1d1a2b',l+B*.016],['#ffffff',l]]){c.lineCap=q==='#ffffff'?'round':cap;c.strokeStyle=q;c.lineWidth=o;c.beginPath();L.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke()}};
+      trait(0,N,'round');for(let i=0;i<N;i++)if(Q[i][2]&&!Q[(i+N-1)%N][2]){let j=i;while(Q[(j+1)%N][2]&&j<i+N)j++;trait(i,j,'butt')} // les étages passent par-dessus
+      const a=P(Q[0]),b=P(Q[2]),g=Math.atan2(b[1]-a[1],b[0]-a[0]),u=l*.42;c.save();c.translate(...a);c.rotate(g);for(let i=0;i<2;i++)for(let j=-2;j<2;j++){c.fillStyle=(i+j)&1?'#fff':'#1d1a2b';c.fillRect((i-1)*u,j*u,u,u)}c.restore()}
+    // une voiture passe derrière la carte : la carte s'efface pour la laisser voir
+    if(views.length===1&&views[0].cam){let d=0;const X0=el.offsetLeft-16,Y0=el.offsetTop-16,X1=X0+el.offsetWidth+32,Y1=Y0+el.offsetHeight+32;for(const c of cars)if(!c.bot&&!c.p.gone){PJ.set(c.rx,c.ry+1,c.rz).project(views[0].cam);const a=(PJ.x+1)/2*st,b=(1-PJ.y)/2*sh;if(a>X0&&a<X1&&b>Y0&&b<Y1)d=1}el.classList.toggle('efface',!!d)}else el.classList.remove('efface');
+    const {x0,y0,e,m}=CP;cx2.setTransform(1,0,0,1,0,0);cx2.clearRect(0,0,el.width,el.height);cx2.drawImage(fond,0,0);cx2.setTransform(px,0,0,px,0,0);cx2.textAlign='center';cx2.textBaseline='middle';
+    for(const c of rank().reverse().sort((a,b)=>(b.bot?1:0)-(a.bot?1:0))){const x=(X(c.rx,c.rz)-x0)*e+m,y=(Y(c.rx,c.rz)-y0)*e+m,R=B*(c.bot?.026:.045);cx2.globalAlpha=c.p.gone?.4:1;cx2.beginPath();cx2.arc(x,y,R,0,7);cx2.fillStyle=COL[c.c];cx2.fill();cx2.lineWidth=B*.011;cx2.strokeStyle='#1d1a2b';cx2.stroke();
+      if(!c.bot){cx2.fillStyle='#1d1a2b';cx2.font='800 '+(R*1.35)+'px Outfit,sans-serif';cx2.fillText([...(c.n||'?')][0].toUpperCase(),x,y+R*.08)}}cx2.globalAlpha=1}
   function hud(){if(S.ph==='lobby'||S.ph==='garage')return;const R=rank(),rows=R.map((c,i)=>[c.c,i+1,c.n,S.mode==='C'?fmt(c.best):c.fin!=null?'arrivé':Math.max(1,Math.min(S.laps,c.maxLap+1))+'/'+S.laps,c.rec?1:0]);
     const left=S.mode==='C'?Math.max(0,150-S.t):S.first?Math.max(0,30-(S.t-S.first)):null,k=JSON.stringify(rows)+(left==null?'':Math.ceil(left))+S.view+'/'+S.cam+S.ph+S.split;
     const F=focus();$('spd').textContent=F.length===1&&!F[0].bot&&S.ph==='race'?Math.round(Math.abs(F[0].sp)*3)+' km/h':'';
@@ -449,7 +465,7 @@ async function host(solo){
     if(S.ph==='count'){S.cd-=dt;const n=S.cd>2.6?0:S.cd>1.6?1:S.cd>.6?2:3;if(n!==S.last){S.last=n;feux(n);if(n)sonFeu(n===3)}if(n===3){S.ph='race';tell();setTimeout(()=>{if(S.ph==='race')feux(-1)},1300)}}
     if(Wd){rest+=dt;while(rest>=1/120){rest-=1/120;if(S.ph!=='count')S.t+=1/120;step(1/120)}mix=rest*120;gather(dt)}
     if(S.ph==='race'){if(S.mode==='C'?S.t>150:cars.every(c=>c.fin!=null)||S.first&&(S.t-S.first>30||cars.filter(c=>!c.bot&&!c.p.gone).every(c=>c.fin!=null)&&cars.some(c=>!c.bot)&&S.t-S.first>3))finish()}
-    if(!window.__pause)render(dt);if((tick+=dt)>.2){tick=0;hud();musique();if(T)tell()}requestAnimationFrame(frame)}
+    if(!window.__pause)render(dt);carte();if((tick+=dt)>.2){tick=0;hud();musique();if(T)tell()}requestAnimationFrame(frame)}
   new ResizeObserver(()=>layout()).observe($('wrap'));
   layout();setTrack(0);sync();if(solo)local('touch','Moi');requestAnimationFrame(frame);
   window.__vg={get T(){return T},gather,depart,spawn,finish,choix,get ac(){return ac},S,leader,step,players,render,setTrack,start,overlap,get cars(){return cars},get W(){return Wd},mix:v=>{mix=v},views:()=>views,gl};
