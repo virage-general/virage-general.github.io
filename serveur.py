@@ -88,7 +88,7 @@ async def client(r, w):
             await websocket(r, w, tetes["sec-websocket-key"])
             return
         pages = {"/": "index.html", "/manette": "index.html"}
-        for f in ("game.js", "circuits.js", "monde.js", "podium.js", "fete.js", "musique.js", "three.min.js", "peerjs.min.js", "qrcode.js"):
+        for f in ("game.js", "circuits.js", "monde.js", "podium.js", "musique.js", "three.min.js", "peerjs.min.js", "qrcode.js"):
             pages["/" + f] = f
         for i in range(12):
             pages[f"/thumbs/t{i}.jpg"] = f"thumbs/t{i}.jpg"

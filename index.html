@@ -92,22 +92,19 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 <div id="chefi" hidden><b id="chefn"></b> règle la partie sur son téléphone<small id="chefr"></small></div>
 <div id="regl"><button class="go" id="start">Démarrer</button>
 <button id="chx">Choisir le circuit</button>
-<div class="row"><span>Mode</span><button id="mR">Course</button><button id="mC">Chrono</button></div>
-<div class="row"><span>Manches</span><button data-m="1">1</button><button data-m="3">3</button><button data-m="5">5</button><button data-m="8">8</button></div>
-<div class="row" id="rowL"><span>Tours</span><button data-l="1">1</button><button data-l="3">3</button><button data-l="5">5</button><button data-l="10">10</button></div>
-<div class="row" id="rowB"><span>Voitures ordi</span><button id="b-" aria-label="Moins">−</button><b id="bots"></b><button id="b+" aria-label="Plus">+</button></div>
+<div class="jeu3"><div class="pas"><span>Manches</span><button id="m-" aria-label="Moins">−</button><b id="manv"></b><button id="m+" aria-label="Plus">+</button></div><div class="pas" id="rowL"><span>Tours</span><button id="l-" aria-label="Moins">−</button><b id="lapv"></b><button id="l+" aria-label="Plus">+</button></div><div class="pas" id="rowB"><span>Voitures ordi</span><button id="b-" aria-label="Moins">−</button><b id="bots"></b><button id="b+" aria-label="Plus">+</button></div></div>
+<details><summary>Options</summary><div class="row"><span>Mode</span><button id="mR">Course</button><button id="mC">Chrono</button></div>
 <div class="row"><span>Caméra</span><button id="v1">Plongeante</button><button id="v0">Iso</button></div>
 <div class="row"><span>Zoom</span><button id="camb"></button></div>
-<div class="row"><span>Accélération</span><button id="a1">Auto</button><button id="a0">Manuelle</button></div>
-<div class="row" id="rowS"><span>Écran</span><button id="s0">Commun</button><button id="s1">Divisé</button></div>
+<div class="row" id="rowS"><span>Écran</span><button id="s0">Commun</button><button id="s1">Divisé</button></div></details>
 </div>
-<div class="row"><button id="mus" style="flex:1">Musique activée</button><button id="mute" style="flex:1">Son activé</button></div><button id="full">Plein écran</button>
+<div hidden><button id="a1"></button><button id="a0"></button><button id="mus"></button><button id="mute"></button></div><button id="full">Plein écran</button>
 <claude-share></claude-share>
 <small id="help">Au clavier : flèches pour un joueur, ZQSD pour un autre. Appuyez pour entrer en piste. Bloqué ? Maj droite ou R pour replacer la voiture. Touche V : caméra, touche C : zoom. L'écran divisé va de 2 à 4 joueurs.</small>
 </section>
 <section id="stage">
 <div id="hud" hidden></div>
-<div id="wrap"><canvas id="cv"></canvas><div id="name" class="big"></div><div id="spd" class="big"></div><canvas id="carte" aria-label="Carte du circuit" hidden></canvas><canvas id="fete" hidden></canvas><div id="msg" class="big"></div><div id="feux" role="img"><i></i><i></i><i></i></div><div id="load" class="big" hidden>Chargement des circuits…</div><div id="thumb" hidden><span>◀ Tourner ▶</span><span>Accélérer</span></div>
+<div id="wrap"><canvas id="cv"></canvas><div id="name" class="big"></div><div id="spd" class="big"></div><canvas id="carte" aria-label="Carte du circuit" hidden></canvas><div id="msg" class="big"></div><div id="feux" role="img"><i></i><i></i><i></i></div><div id="load" class="big" hidden>Chargement des circuits…</div><div id="thumb" hidden><span>◀ Tourner ▶</span><span>Accélérer</span></div>
 <div id="podt" class="big" hidden></div>
 <div id="res" hidden><div id="card"><h2 id="rt"></h2><p id="rs"></p><ol id="rl"></ol><div id="rg" hidden><h3 id="rgt"></h3><ol id="rgl"></ol></div><p id="resw" hidden></p><div class="row" id="resb"><button class="go" id="next" style="flex:1">Circuit suivant</button><button id="again">Rejouer</button><button id="autre">Choisir</button><button id="menu">Menu</button></div></div></div>
 <button id="sonb" hidden>Cliquez ici une fois pour activer la musique</button></div>
@@ -146,8 +143,25 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 html.badge #pad{height:calc(100% - 62px)}
 /* carte du circuit */
 #carte{position:absolute;left:14px;bottom:14px;background:#1d1a2b8c;border-radius:14px;pointer-events:none}#carte{transition:opacity .25s}#carte.efface{opacity:.22}#carte[hidden]{display:none}#wrap:has(#thumb:not([hidden])) #carte{bottom:auto;top:10px}
+/* réglages : − valeur + , boutons en relief */
+.jeu3{display:grid;gap:10px;flex:none}.pas{display:grid;grid-template-columns:1fr 56px 52px 56px;align-items:center;background:#fffaf0;border-radius:16px;padding:8px 8px 11px 16px}.pas span{font-size:18px;font-weight:800}.pas b{text-align:center;font:400 30px/1 'Bowlby One',Impact,sans-serif}
+.pas button{min-height:48px;padding:0;font:400 28px/1 'Bowlby One',Impact,sans-serif;background:var(--y);border-radius:14px;box-shadow:0 4px 0 #c99a00}.pas button:active{transform:translateY(3px);box-shadow:0 1px 0 #c99a00}
+#cgo,#start{font-size:26px;border-radius:18px}#start{min-height:66px}#regl{gap:10px}#regl details{background:#ffffff70;border-radius:14px;padding:4px 12px}#regl summary{min-height:44px;display:flex;align-items:center;cursor:pointer}#regl details .row{padding:4px 0}
+/* partie entre téléphones : la course derrière, les commandes devant */
+#gCree{grid-column:1/3;background:var(--ink)!important;color:#fff;font-size:15px;font-weight:600;padding:14px}#gCree b{display:block;font:400 20px/1.2 'Bowlby One',Impact,sans-serif;margin-bottom:3px}
+#codb{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;flex:none}#codb small{display:block;font-size:14px}#codt{display:block;font-size:46px;letter-spacing:.1em}#cinv{color:var(--ink);min-height:52px;font-size:18px;padding:8px 20px}#cjr{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px}#cjr span{color:#1d1a2b;border-radius:8px;padding:3px 10px;font-weight:800}
+#host.tel{position:fixed;inset:0;display:block;overflow:hidden}#host.tel #panel,#host.tel #name,#host.tel #thumb{display:none}#host.tel #stage{height:100%}
+#pad.tel{position:fixed;inset:0;height:auto;z-index:6}#pad.tel.jeu,#pad.tel.jeu #play{pointer-events:none;background:none!important}#pad.jeu #top button,#pad.jeu #two>div{pointer-events:auto}
+#pad.jeu #info{color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke;font-size:26px}#pad.jeu #top button{background:#1d1a2bb0;color:#fff}#pad.jeu #top{min-height:56px;padding:6px 10px}
+#pad.jeu #two{gap:0;padding:0}#pad.jeu #two>div{background:none;border-radius:0;place-items:end start;padding:0 0 18px 18px}#pad.jeu #two>#goR{place-items:end;padding:0 18px 18px 0}#pad.jeu #two svg{width:74px;padding:14px;background:#1d1a2b66;border-radius:22px;stroke:#fff}#pad.jeu #two .on svg{background:#fff;stroke:var(--ink)}
+#host.tel #hud{position:absolute;z-index:1;left:8px;top:54px;flex-direction:column;align-items:flex-start;gap:3px;padding:0;min-height:0;background:none;overflow:visible;pointer-events:none;font-size:13px}#host.tel #hud .e{display:none}#host.tel #hud .p{background:#1d1a2b99;padding:1px 8px 1px 2px;gap:5px;border-radius:6px}#host.tel #hud i{width:18px;height:18px;font-size:12px;border-radius:5px}
+#host.tel #carte{left:auto;bottom:auto;right:10px;top:62px}#host.tel #spd{right:0;left:0;text-align:center;bottom:12px}#host.tel #feux{top:6px;border-radius:16px}#host.tel #feux i{width:44px}
+#host.tel #card{touch-action:pan-y}#host.tel #res{justify-content:center;padding:56px 10px 10px}#host.tel #podt{inset:56px 0 auto;font-size:clamp(24px,6vw,44px)}#host.tel #rl li{grid-template-columns:26px minmax(0,1fr) 80px 44px}#host.tel #rl li>:nth-child(4){display:none}#host.tel #resb{position:sticky;bottom:0;background:var(--y);padding-top:6px}
+@media(orientation:landscape) and (max-height:520px){
+#form{max-width:760px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto;gap:8px 18px;padding:12px 18px;align-content:start}#form h1{grid-column:1/3;font-size:26px}#form>div:not(#autres){grid-column:1}#codei{min-height:56px!important;font-size:32px}#enter{grid-column:1;align-self:start}#st{grid-column:1;min-height:0}#autres{grid-column:2;grid-row:2/5;margin:0;align-content:center}#gCree{min-height:104px}
+#reg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-content:start}#chef{padding:8px 12px 0}#reg>*{grid-column:1}#reg .jeu3{grid-column:2;grid-row:1/3;gap:6px}#reg details{grid-column:2}#cgo{grid-column:1/3!important;min-height:54px;margin:0 0 8px;box-shadow:0 0 0 8px var(--y)}#codt{font-size:32px}#codb{padding:8px 12px;gap:4px 10px}#cinv{min-height:44px}#cch img{min-height:76px}#cch span{padding:6px 8px 6px 0;gap:2px}#cch b{font-size:16px}#cch small{display:none}.pas{padding:4px 6px 8px 12px;grid-template-columns:1fr 50px 44px 50px}.pas button{min-height:40px}.pas span{font-size:16px}.pas b{font-size:24px}
+#host.tel #card{padding:8px 12px;font-size:12px}#host.tel #card h2{font-size:20px;display:inline-block;margin-right:10px}#host.tel #rs{display:inline;margin:0}#host.tel #card li{padding:1px 8px;margin-bottom:2px}#host.tel #rl .m1{font-size:14px}#host.tel #card ol{margin-bottom:4px}#host.tel #res{padding:52px 10px 6px}#host.tel #resb button{min-height:40px;font-size:15px}#host.tel #resb .go{font-size:16px}}
 /* arrivée */
-#fete{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#fete[hidden]{display:none}
 #msg.gagne b,#msg.gagne span{display:block;font-weight:400}#msg.gagne b{font-size:clamp(34px,7vw,120px)}#msg.gagne span{font-size:clamp(20px,3.4vw,58px);margin-top:.2em}#msg.gagne div{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.3);opacity:0}}
 /* feux de départ */
 #feux{position:absolute;left:50%;top:0;display:flex;gap:clamp(6px,.9vw,15px);padding:clamp(7px,1vw,17px) clamp(10px,1.3vw,21px);background:#15131d;border-radius:0 0 16px 16px;box-shadow:inset 0 -5px 0 #2d2a3a;transform:translate(-50%,-115%);transition:transform .35s cubic-bezier(.2,.9,.3,1),opacity .25s;opacity:0;pointer-events:none;z-index:2}#feux.la{transform:translate(-50%,0);opacity:1}
@@ -172,14 +186,14 @@ html.badge #pad{height:calc(100% - 62px)}
 html,body{overscroll-behavior:none}#wrap,#wrap canvas{touch-action:none}
 </style>
 <main id="pad" hidden>
-<div id="form"><h1>Rejoindre la partie</h1>
-<div id="codr" hidden><label for="codei">Code affiché sur la télé</label><input id="codei" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"></div>
-<label for="nm">Votre prénom</label><input id="nm" maxlength="10" autocomplete="off">
-<button class="go" id="enter">En piste</button><small id="st" role="status"></small>
-<div id="autres" hidden><button id="gSolo">Jouer seul</button><button id="gHost">C'est le grand écran</button></div></div>
+<div id="form"><h1>Virage Général</h1>
+<div><label for="nm">Votre prénom</label><input id="nm" maxlength="10" autocomplete="off"></div>
+<div id="codr" hidden><label for="codei">Code de la partie</label><input id="codei" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"></div>
+<button class="go" id="enter">Rejoindre</button><small id="st" role="status"></small>
+<div id="autres" hidden><button id="gCree"><b>Créer une partie</b>Chacun joue sur son téléphone, sans télé</button><button id="gSolo">Jouer seul</button><button id="gHost">Écran télé</button></div></div>
 <div id="play" hidden>
 <div id="top"><div id="info" class="big"></div><button id="pe">Prénom</button><button id="pr" hidden>↺ Replacer</button><button id="pq" hidden>Quitter</button></div>
-<div id="chef" hidden><div id="cho" hidden><h2>Où va-t-on ?</h2><div id="ctr"></div><div id="cba"><button id="cno">Retour</button><button id="chz">Au hasard</button><button class="go" id="cok"></button></div></div><div id="reg"><button id="cch"><img id="cim" alt=""><span><b id="cnm" class="big"></b><small id="cds"></small><u>Changer de circuit</u></span></button><div class="row"><span>Manches</span><div data-o="man"></div></div><div class="row" id="rcl"><span>Tours</span><div data-o="laps"></div></div><div class="row" id="rcb"><span>Voitures ordi</span><button id="cb-" aria-label="Moins">−</button><b id="cbn"></b><button id="cb+" aria-label="Plus">+</button></div><details><summary>Plus de réglages</summary><div class="row"><span>Mode</span><div data-o="mode"></div></div><div class="row"><span>Caméra</span><div data-o="view"></div></div><div class="row"><span>Zoom</span><div data-o="cam"></div></div><div class="row"><span>Écran (divisé : 2 à 4)</span><div data-o="split"></div></div><div class="row"><span>Accélération</span><div data-o="auto"></div></div><div class="row"><span>Musique</span><div data-o="mus"></div></div></details><button class="go" id="cgo">Démarrer la course</button></div></div>
+<div id="chef" hidden><div id="cho" hidden><h2>Où va-t-on ?</h2><div id="ctr"></div><div id="cba"><button id="cno">Retour</button><button id="chz">Au hasard</button><button class="go" id="cok"></button></div></div><div id="reg"><div id="codb" hidden><div><small>Code à donner</small><b id="codt" class="big"></b></div><button id="cinv">Inviter</button><div id="cjr"></div></div><button id="cch"><img id="cim" alt=""><span><b id="cnm" class="big"></b><small id="cds"></small><u>Changer de circuit</u></span></button><div class="jeu3"><div class="pas"><span>Manches</span><button id="cm-" aria-label="Moins">−</button><b id="cmn"></b><button id="cm+" aria-label="Plus">+</button></div><div class="pas" id="rcl"><span>Tours</span><button id="ct-" aria-label="Moins">−</button><b id="ctn"></b><button id="ct+" aria-label="Plus">+</button></div><div class="pas" id="rcb"><span>Voitures ordi</span><button id="cb-" aria-label="Moins">−</button><b id="cbn"></b><button id="cb+" aria-label="Plus">+</button></div></div><details><summary>Options</summary><div class="row"><span>Mode</span><div data-o="mode"></div></div><div class="row"><span>Caméra</span><div data-o="view"></div></div><div class="row tv"><span>Écran</span><div data-o="split"></div></div></details><button class="go" id="cgo">Démarrer</button></div></div>
 <div id="gars" hidden><div id="gv"><img id="gi" alt=""><div><b id="gn" class="big"></b><small id="gt"></small><div id="gb"></div></div></div><div id="gl"></div><div id="gc" role="group" aria-label="Couleur"></div><button class="go" id="gok">Choisir</button><button id="ggo" hidden>Lancer sans attendre</button></div>
 <div id="suite" hidden><p id="sbil"></p><button class="go" id="sn">Circuit suivant</button><button id="sr">Rejouer</button><button id="sc">Choisir le circuit</button><button id="sm">Réglages</button></div>
 <div id="two"><div id="goL" role="button" aria-label="Gauche"><svg viewBox="0 0 100 100"><path d="M66 14 28 50 66 86"/></svg></div><div id="goR" role="button" aria-label="Droite"><svg viewBox="0 0 100 100"><path d="M34 14 72 50 34 86"/></svg></div></div>
@@ -187,6 +201,6 @@ html,body{overscroll-behavior:none}#wrap,#wrap canvas{touch-action:none}
 </div></main>
 
 <script src="qrcode.js"></script>
-<script src="circuits.js?v=25"></script>
-<script src="game.js?v=25"></script>
+<script src="circuits.js?v=26"></script>
+<script src="game.js?v=26"></script>
 </body></html>
