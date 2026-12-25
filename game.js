@@ -44,6 +44,18 @@ async function connect(role,onPeer,onState,code){ // onPeer(id, présence ou nul
 function billet(t,i){const b=document.createElement('button'),im=new Image,d=document.createElement('div'),n=document.createElement('b'),p=document.createElement('small');b.className='bil';im.src='thumbs/t'+i+'.jpg';im.alt='';n.textContent=t.n;p.textContent=t.grip<.6?'Ça glisse beaucoup':t.grip<.95?'Ça glisse un peu':'Bonne adhérence';d.append(n,p);b.append(im,d);return b}
 /* ---------- Manette ----------
    Le premier téléphone connecté règle la partie ; les autres n'ont que leurs boutons de conduite. */
+/* Safari sur iPhone zoome quand on tape vite ou à deux pouces, et le zoom avale ensuite les appuis. On neutralise tous ces gestes. */
+function sansZoom(zone,libre){
+  const non=e=>{if(e.cancelable)e.preventDefault()},o={passive:false};
+  for(const t of ['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,non,o);
+  document.addEventListener('touchmove',e=>{if(e.touches.length>1)non(e)},o);
+  zone.addEventListener('touchstart',e=>{if(!e.target.closest(libre))non(e)},o);
+  // double appui sur un bouton : le deuxième compte comme un vrai clic, sans zoom
+  let der=0;document.addEventListener('touchend',e=>{const n=Date.now(),d=n-der;der=n;if(d>400||e.defaultPrevented||!e.cancelable)return;const b=e.target.closest('button,summary');if(e.target.closest('input'))return;e.preventDefault();if(!b||b.disabled)return;const t=e.changedTouches[0],c=b.getBoundingClientRect();if(t.clientX>=c.left&&t.clientX<=c.right&&t.clientY>=c.top&&t.clientY<=c.bottom)b.click()},o);
+  // si la page est quand même zoomée, on la remet à sa taille
+  const vv=window.visualViewport,mt=document.querySelector('meta[name=viewport]'),base=mt.content;let tm;
+  vv?.addEventListener('resize',()=>{if(vv.scale<1.02)return;clearTimeout(tm);tm=setTimeout(()=>{mt.content=base+',minimum-scale=1';setTimeout(()=>{mt.content=base;scrollTo(0,0)},60)},120)});
+}
 function pad(code){
   $('choose').hidden=true;$('pad').hidden=false;
   let pid;try{pid=sessionStorage.getItem('vg-id')}catch{}
@@ -71,7 +83,7 @@ function pad(code){
     const h=[...hosts.values()].sort((a,b)=>b.t-a.t)[0],info=t=>{$('info').textContent=t};
     $('st').textContent=on===null?"Connexion impossible ici. Utilisez le lien partagé avec votre compte Claude, ou la version Wi-Fi.":!on?'Connexion…':h?'Grand écran trouvé.':'En attente du grand écran…';
     const x=h&&h.s?.[pid],chef=!!(h&&x&&h.ld===pid),lob=h?.ph==='lobby',end=h?.ph==='end',run=!!h&&!lob&&!end,ok=!!(on&&h);
-    $('chef').hidden=!(ok&&chef&&lob);$('suite').hidden=!(ok&&chef&&end);const drive=$('chef').hidden&&$('suite').hidden;$('two').hidden=!drive||!auto;$('zones').hidden=!drive||auto;
+    $('chef').hidden=!(ok&&chef&&lob);$('suite').hidden=!(ok&&chef&&end);const drive=$('chef').hidden&&$('suite').hidden;$('two').hidden=!drive||!auto;if($('two').hidden&&inp.s&&auto){ordre=[];gd(0)}$('zones').hidden=!drive||auto;
     $('pe').hidden=!(ok&&lob);$('pr').hidden=!(ok&&x&&h.ph==='race'&&!x[3]);$('pq').hidden=!(ok&&chef&&run);if(!run)quit=0;if(!quit)$('pq').textContent='Quitter';
     if(!ok)return info(on===null?'Hors ligne':on?'Écran introuvable':'Connexion…');
     if(h.ph==='count'&&!cnt)try{navigator.vibrate?.(60)}catch{}cnt=h.ph==='count';
@@ -92,14 +104,24 @@ function pad(code){
   $('cgo').onclick=()=>act(2);$('sn').onclick=()=>act(2);$('sr').onclick=()=>act(3);$('sm').onclick=()=>act(4);$('sc').onclick=()=>act(5);
   $('pr').onclick=()=>{rs++;push();$('pr').disabled=true;setTimeout(()=>{$('pr').disabled=false},1500);try{navigator.vibrate?.([15,40,15])}catch{}};
   $('pq').onclick=()=>{if(quit)return act(4);quit=1;$('pq').textContent='Sûr ?';setTimeout(()=>{quit=0;$('pq').textContent='Quitter'},2500)};
-  const zone=(el,dn,mv,up)=>{let id=null;
-    el.onpointerdown=e=>{e.preventDefault();id=e.pointerId;try{el.setPointerCapture(id)}catch{}el.classList.add('on');dn(e);push();try{navigator.vibrate?.(8)}catch{}};
-    el.onpointermove=e=>{if(e.pointerId===id&&mv){mv(e);push()}};
-    el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId!==id)return;id=null;el.classList.remove('on');up();push()}};
+  // plusieurs doigts sur la même zone : elle ne se relâche qu'au dernier, et ne reste jamais bloquée
+  const zone=(el,dn,mv,up)=>{const ids=new Set();
+    el.onpointerdown=e=>{e.preventDefault();ids.add(e.pointerId);try{el.setPointerCapture(e.pointerId)}catch{}el.classList.add('on');dn(e);push();try{navigator.vibrate?.(8)}catch{}};
+    el.onpointermove=e=>{if(ids.has(e.pointerId)&&mv){mv(e);push()}};
+    const fin=e=>{if(!ids.delete(e.pointerId)||ids.size)return;el.classList.remove('on');up();push()};el.onpointerup=el.onpointercancel=el.onlostpointercapture=fin};
   const turn=e=>{const r=$('steer').getBoundingClientRect(),v=clamp((e.clientX-r.left-r.width/2)/(r.width*.28),-1,1);inp.s=Math.round(v*20)/20;$('knob').style.left=50+v*32+'%'};
   zone($('steer'),turn,turn,()=>{inp.s=0;$('knob').style.left='50%'});
   zone($('gas'),()=>inp.g=1,null,()=>inp.g=0);
-  const held=[],dir=()=>{inp.s=held[held.length-1]||0};for(const [id,v] of [['goL',-1],['goR',1]])zone($(id),()=>{held.push(v);dir()},null,()=>{const i=held.lastIndexOf(v);if(i>=0)held.splice(i,1);dir()});
+  /* gauche / droite : la direction est recalculée à chaque événement d'après les doigts réellement posés, donc aucun appui ne peut rester coincé */
+  const two=$('two'),gd=v=>{const old=inp.s;inp.s=v;$('goL').classList.toggle('on',v<0);$('goR').classList.toggle('on',v>0);if(v!==old){push();if(v)try{navigator.vibrate?.(8)}catch{}}};
+  let ordre=[],souris=0;const cote=x=>{const c=two.getBoundingClientRect();return x<c.left+c.width/2?-1:1};
+  const doigts=e=>{if(two.hidden){ordre=[];return}const L=[...e.touches].filter(t=>two.contains(t.target)),ids=L.map(t=>t.identifier);ordre=ordre.filter(i=>ids.includes(i));for(const i of ids)if(!ordre.includes(i))ordre.push(i);const t=L.find(t=>t.identifier===ordre[ordre.length-1]);gd(t?cote(t.clientX):0)};
+  for(const t of ['touchstart','touchmove','touchend','touchcancel'])two.addEventListener(t,e=>{if(e.cancelable)e.preventDefault();doigts(e)},{passive:false});
+  two.onpointerdown=e=>{if(e.pointerType==='mouse'){souris=1;gd(cote(e.clientX))}};addEventListener('pointerup',e=>{if(souris&&e.pointerType==='mouse'){souris=0;gd(0)}});
+  addEventListener('blur',()=>{ordre=[];souris=0;gd(0)});
+  // boutons du haut (Replacer…) : utilisables d'un pouce pendant que l'autre tourne
+  $('top').addEventListener('touchend',e=>{const b=e.target.closest('button');if(e.cancelable)e.preventDefault();if(!b||b.disabled)return;const t=e.changedTouches[0],c=b.getBoundingClientRect();if(t.clientX>=c.left-8&&t.clientX<=c.right+8&&t.clientY>=c.top-8&&t.clientY<=c.bottom+8)b.click()},{passive:false});
+  sansZoom($('play'),'button,summary,#chef,#suite');
   zone($('brake'),()=>inp.b=1,null,()=>inp.b=0);
   $('pad').addEventListener('contextmenu',e=>e.preventDefault());
   if(me.n&&(!WEB||String(code).length===4))go();else if(!WEB)status(); // prénom déjà connu : entrée directe
@@ -107,6 +129,7 @@ function pad(code){
 
 /* ---------- Grand écran ---------- */
 async function host(solo){
+  sansZoom($('wrap'),'button,#res,#card');
   $('choose').hidden=true;$('host').hidden=false;$('load').hidden=false;
   const low=solo||matchMedia('(pointer:coarse)').matches&&innerWidth<900;
   try{if(!window.THREE)await load('three.min.js');if(!window.buildWorld)await load('monde.js');if(!window.buildPodium)await load('podium.js');if(!window.MUS)await load('musique.js')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
