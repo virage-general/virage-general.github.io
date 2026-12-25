@@ -42,7 +42,8 @@ async function connect(role,onPeer,onState,code){ // onPeer(id, présence ou nul
 
 /* billet de voyage d'un circuit : photo, talon perforé, nom et ambiance */
 function billet(t,i){const b=document.createElement('button'),im=new Image,d=document.createElement('div'),n=document.createElement('b'),p=document.createElement('small');b.className='bil';im.src='thumbs/t'+i+'.jpg';im.alt='';n.textContent=t.n;p.textContent=t.grip<.6?'Ça glisse beaucoup':t.grip<.95?'Ça glisse un peu':'Bonne adhérence';d.append(n,p);b.append(im,d);return b}
-const barres=v=>{const d=document.createElement('dl');['Pointe','Reprises','Virages','Facilité'].forEach((t,i)=>{const a=document.createElement('dt'),b=document.createElement('dd'),u=document.createElement('i');a.textContent=t;u.style.width=v.bar[i]*10+'%';b.append(u);d.append(a,b)});return d};
+const QUAL=[['Vitesse max','file en ligne droite'],['Accélération','repart vite'],['Virages','tourne serré sans ralentir'],['Facilité','pardonne les erreurs']];
+const barres=v=>{const d=document.createElement('div');d.className='jau';QUAL.forEach(([t,x],i)=>{const q=document.createElement('div'),a=document.createElement('b'),e=document.createElement('em'),g=document.createElement('span'),n=v.bar[i];a.textContent=t;e.textContent=x;g.className=n>=8?'fort':n<=5?'bas':'';g.setAttribute('role','img');g.setAttribute('aria-label',n+' sur 10');for(let k=0;k<10;k++){const u=document.createElement('i');if(k<n)u.className='on';g.append(u)}q.append(a,e,g);d.append(q)});const p=document.createElement('p');p.textContent='Pour qui ? '+v.pour;d.append(p);return d};
 /* ---------- Manette ----------
    Le premier téléphone connecté règle la partie ; les autres n'ont que leurs boutons de conduite. */
 /* Safari sur iPhone zoome quand on tape vite ou à deux pouces, et le zoom avale ensuite les appuis. On neutralise tous ces gestes. */
