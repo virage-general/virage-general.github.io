@@ -253,18 +253,18 @@ async function host(solo){
       const p=T.pts[c.k],nx=-Math.sin(p.a),nz=Math.cos(p.a),dx=c.x-p.x,dz=c.z-p.z,lat=dx*nx+dz*nz,al=dx*Math.cos(p.a)+dz*Math.sin(p.a);c.y=p.y+al*p.sl;c.sl=p.sl;c.lat=lat;
       const off=Math.abs(lat)>HW+.6;
       if(Math.abs(vf)<2&&c.g&&run){c.stuck+=dt;if(c.stuck>2)toTrack(c,c.k)}else c.stuck=0;
-      const W=VEH[c.m];if(S.auto){const V=run?allure(c):0,av=c.al||0;c.al=run?av+(V-av)*Math.min(1,dt*(V>av?W.acc:2.6)):0;c.ef=run?clamp((V-c.al)/7+.45,.2,1):0;vf+=(c.al-vf)*Math.min(1,dt*7);if(run){c.g=1;c.b=0}}else{c.ef=c.g;vf+=(c.g*39*(W.vmax/51.5)*(1+(W.acc-2.3)*.12*clamp(1-vf/34,0,1))-(c.b?(vf>1?72:24):0)-p.sl*Math.cos(c.a-p.a)*14)*dt;vf-=vf*(off?1.5:.78)*dt;if(!c.g&&!c.b)vf-=vf*.45*dt}
+      const W=VEH[c.m];if(S.auto){const V=run?allure(c):0,av=c.al||0;c.al=run?av+(V-av)*Math.min(1,dt*(V>av?(av<W.vir*.94?W.rep:W.acc):2.6)):0;c.ef=run?clamp((V-c.al)/7+.45,.2,1):0;vf+=(c.al-vf)*Math.min(1,dt*7);if(run){c.g=1;c.b=0}}else{c.ef=c.g;vf+=(c.g*39*(W.vmax/51.5)*(1+(W.acc-2.3)*.12*clamp(1-vf/34,0,1))-(c.b?(vf>1?72:24):0)-p.sl*Math.cos(c.a-p.a)*14)*dt;vf-=vf*(off?1.5:.78)*dt;if(!c.g&&!c.b)vf-=vf*.45*dt}
       const seul=c.bot||c.p.gone||c.fin!=null,easy=S.auto,grip=(c.g?4.4:6.2)*T.grip*W.grip*(easy?2.1:1),sl=Math.abs(vl);vl*=Math.exp(-grip*dt);if(!easy)vf+=(sl-Math.abs(vl))*.4*Math.sign(vf||1);c.slide=sl;
       if(easy){c.a+=c.st*W.tour*clamp(vf/9,-1,1)*(1-.3*clamp(vf/50,0,1))*dt;
         // aucun bouton appuyé : la voiture se remet doucement dans l'axe de la route
-        if(!seul&&!c.p.s&&run&&vf>4){const d=wrap(T.at(c.k+Math.round(2+vf*.07)).a-c.a);if(Math.abs(d)<1.5)c.a+=clamp(d*2.2,-.5,.5)*dt}}
+        if(!seul&&!c.p.s&&run&&vf>4){const d=wrap(T.at(c.k+Math.round(2+vf*.07)).a-c.a);if(Math.abs(d)<1.5)c.a+=clamp(d*2.2,-.5,.5)*(W.aide||1)*dt}}
       else c.a+=c.st*2.7*(W.tour/3.9)*clamp(vf/13,-1,1)*(1-.44*clamp(vf/50,0,1))*dt;
       c.vx=vf*ca-vl*sa;c.vz=vf*sa+vl*ca;c.sp=vf;
       // barrières pleines : la voiture rebondit et frotte
       const L=LIM+.1-reach(c,nx,nz);if(Math.abs(lat)>L){const s=Math.sign(lat),ov=Math.abs(lat)-L,vn=(c.vx*nx+c.vz*nz)*s;c.x-=nx*s*ov;c.z-=nz*s*ov;{const kn=(c.kx*nx+c.kz*nz)*s;if(kn>0){c.kx-=nx*s*kn;c.kz-=nz*s*kn}}if(vn>0){c.vx-=nx*s*vn*1.3;c.vz-=nz*s*vn*1.3;if(S.auto){ // glisse le long de la barrière sans perdre sa vitesse
             const m=Math.hypot(c.vx+nx*s*vn*1.3,c.vz+nz*s*vn*1.3),q=(c.vx*Math.cos(p.a)+c.vz*Math.sin(p.a))>=-2?1:-1;c.vx=Math.cos(p.a)*q*m*.98-nx*s*vn*.2;c.vz=Math.sin(p.a)*q*m*.98-nz*s*vn*.2}
           else{const f=1-Math.min(.35,vn*.013);c.vx*=f;c.vz*=f}const da=wrap(p.a-c.a);if(Math.abs(da)<(S.auto?1.75:1.4))c.a+=da*Math.min(1,dt*(S.auto?9:7));
-          if(vn>3&&S.ph!=='count'&&!(c.mur>0)){c.mur=.12;c.al*=1-Math.min(.16,vn*.012);for(let i=0;i<Math.min(9,vn);i++)puff(c.x+nx*s,c.y+.7,c.z+nz*s,c.vx*.4+(Math.random()-.5)*12,3+Math.random()*7,c.vz*.4+(Math.random()-.5)*12,.45,.35,'#ffc24a',1);if(vn>7&&!c.hit&&!c.bot){c.hit=.3;beep(95,.13,.14,'sawtooth')}}}}
+          if(vn>3&&S.ph!=='count'&&!(c.mur>0)){c.mur=.12;c.al*=1-Math.min(.16,vn*.012)*VEH[c.m].perte;for(let i=0;i<Math.min(9,vn);i++)puff(c.x+nx*s,c.y+.7,c.z+nz*s,c.vx*.4+(Math.random()-.5)*12,3+Math.random()*7,c.vz*.4+(Math.random()-.5)*12,.45,.35,'#ffc24a',1);if(vn>7&&!c.hit&&!c.bot){c.hit=.3;beep(95,.13,.14,'sawtooth')}}}}
       {const e=Math.exp(-dt*4.6);c.x+=(c.vx+c.kx)*dt;c.z+=(c.vz+c.kz)*dt;c.kx*=e;c.kz*=e;c.a+=c.spin*dt;c.spin*=Math.exp(-dt*7);c.bump*=Math.exp(-dt*6);c.touch=Math.max(0,c.touch-dt);c.mur=Math.max(0,(c.mur||0)-dt)}c.ghost=Math.max(0,c.ghost-dt);c.hit=Math.max(0,c.hit-dt);if(c.rec)c.rec=Math.max(0,c.rec-dt);
       if(run){const lap=Math.floor(c.prog/T.N);if(lap>c.maxLap||(!c.t0&&c.prog>=0)){const now=S.t;if(c.t0){const lt=now-c.t0;if(c.best==null||lt<c.best)c.best=lt;
             if(!c.bot&&S.ph==='race'&&!c.p.gone){const r=+store.get('vg8-'+T.n);if(!r||lt<r){store.set('vg8-'+T.n,lt);c.rec=3}beep(880,.1,.08,'triangle')}}
