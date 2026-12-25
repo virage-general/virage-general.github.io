@@ -8,7 +8,7 @@ const LD={},load=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createE
 const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=17');await load('vitrine.js?v=28');VITRINE.go(f)}catch{}};
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=28;
+const VER=29;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Entre téléphones ----------
@@ -560,6 +560,8 @@ async function host(solo){
 }
 
 /* ---------- Démarrage ---------- */
+// titre : chaque lettre a sa couleur, ondule, et un reflet la traverse
+for(const h of document.querySelectorAll('h1')){const t=h.textContent;h.textContent='';h.className='titre';h.setAttribute('aria-label',t);let i=0;for(const m of t.split(' ')){const w=document.createElement('span');w.className='mot';w.setAttribute('aria-hidden','true');for(const l of m){const e=document.createElement('i');e.textContent=e.dataset.l=l;e.style.setProperty('--i',i);e.style.color=['#ff6b57','#ffb02e','#ffe14a','#4fe08a','#45b8ff','#a98bff','#ff86c8'][i%7];i++;w.append(e)}h.append(w,' ')}}
 if(location.hostname.endsWith('.netlify.app'))document.documentElement.classList.add('badge');
 verif();addEventListener('pageshow',e=>{if(e.persisted)verif()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('host').hidden)verif()});
 const hash=location.hash.slice(1).toLowerCase(),phone=matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<600;
