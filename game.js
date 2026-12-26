@@ -8,7 +8,7 @@ const LD={},load=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createE
 const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=46');await load('vitrine.js?v=35');VITRINE.go(f)}catch{}};
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=49;
+const VER=50;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Entre téléphones ----------
@@ -388,12 +388,27 @@ async function host(solo){
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,gy=0;for(const c of L){const av=S.ph==='count'||S.ph==='garage'?24:Math.max(0,24-S.t*16),pl=S.plan??.8,px=c.rx+c.vx*pl+Math.cos(c.a)*av,pz=c.rz+c.vz*pl+Math.sin(c.a)*av; // la route devant chaque voiture reste visible
       gy+=c.ry/L.length;for(const [x,y,z] of [[c.rx,c.ry,c.rz],[px,c.ry,pz]]){const r=x*ra+z*rb,u=-(x*fa+z*fb)*SP+y*CP;x0=Math.min(x0,r);x1=Math.max(x1,r);y0=Math.min(y0,u);y1=Math.max(y1,u)}}
     const MAX=180,H=Math.min(MAX,Math.max(Z,y1-y0+26,(x1-x0+34)/asp,Z*.85/asp)),cx=(x0+x1)/2,cy=(y0+y1)/2+(V.fov?H*.03:0);
-    if(!v.cam||v.view!==S.view){v.view=S.view;v.cam=V.fov?new THREE.PerspectiveCamera(V.fov,asp,20,1200):new THREE.OrthographicCamera(-1,1,1,-1,1,1400);v.r=cx;v.u=cy;v.h=H;v.gy=gy;v.r_=v.u_=v.h_=v.gy_=0;v.look=new THREE.Vector3}
+    if(!v.cam||v.view!==S.view){v.view=S.view;v.cam=V.fov?new THREE.PerspectiveCamera(V.fov,asp,20,1200):new THREE.OrthographicCamera(-1,1,1,-1,1,1400);v.r=cx;v.u=cy;v.h=H;v.gy=gy;v.r_=v.u_=v.h_=v.gy_=0;v.seul=0;v.neuf=1;v.vx=v.vz=0;v.look=new THREE.Vector3}
+    if(L.length===1)return suivre(v,L[0],dt,asp,V,Z);
+    if(v.seul){v.seul=0;v.r=v.look.x*ra+v.look.z*rb;v.u=-(v.look.x*fa+v.look.z*fb)*SP+v.gy*CP;v.r_=v.vx*ra+v.vz*rb;v.u_=-(v.vx*fa+v.vz*fb)*SP;v.h_=0}
     const large=H>v.h; // on s'éloigne vite, on se rapproche doucement
     damp(v,'r',cx,.38,dt);damp(v,'u',cy,.38,dt);damp(v,'h',H,large?.36:1.6,dt);damp(v,'gy',gy,.5,dt);
     // filet de sécurité : si une voiture touche malgré tout le bord, le champ s'ouvre jusqu'à elle
     {let m=0;for(const c of L){const x=c.rx*ra+c.rz*rb,u=-(c.rx*fa+c.rz*fb)*SP+c.ry*CP;m=Math.max(m,(Math.abs(x-v.r)+7)*2/asp*(V.fov?1.06:1),(Math.abs(u-v.u)+6)*2*(V.fov?1.08:1))}m=Math.min(m,MAX);if(m>v.h){v.h+=Math.min((m-v.h)*Math.min(1,dt*9),v.h*dt*.7);v.h_=Math.max(v.h_||0,0)}}
-    const s=-(v.u-v.gy*CP)/SP;v.look.set(v.r*ra+s*fa,v.gy,v.r*rb+s*fb);const c=v.cam,D=V.fov?v.h/2/Math.tan(V.fov*Math.PI/360):520;c.position.set(v.look.x+fa*CP*D,v.look.y+SP*D,v.look.z+fb*CP*D);c.up.set(0,1,0);c.lookAt(v.look);
+    const s=-(v.u-v.gy*CP)/SP;vise(v,v.r*ra+s*fa,v.r*rb+s*fb,asp,V)}
+  /* une seule voiture à suivre : la caméra est accrochée à elle. Le champ garde la même largeur (pas de zoom qui respire dans les virages) ;
+     seul le décalage vers la route à venir glisse, doucement. Un ralentissement de l'appareil déplace donc la voiture et la caméra ensemble. */
+  function suivre(v,c,dt,asp,V,Z){const [ra,rb]=V.r,[fa,fb]=V.f,SP=Math.sin(V.p),H=Math.max(Z,Z*.85/asp,Math.min(118,68/asp));
+    if(!v.seul){v.seul=1;v.h_=v.gy_=0;v.sx=c.vx;v.sz=c.vz;v.X=c.rx;v.Z=c.rz;v.X_=v.ax=c.vx;v.Z_=v.az=c.vz;v.cx=c.rx;v.cz=c.rz;
+      if(v.neuf){v.neuf=0;v.ox=v.oz=null}else{v.ox=v.look.x-c.rx;v.oz=v.look.z-c.rz;v.ox_=v.oz_=0}}
+    // changement de cible ou voiture replacée : la caméra repart d'où elle est et glisse jusqu'à elle
+    const sx0=v.X+v.X_*dt,sz0=v.Z+v.Z_*dt;if(Math.hypot(c.rx-sx0,c.rz-sz0)>7){v.ox+=v.X-c.rx;v.oz+=v.Z-c.rz;v.ox_=(v.ox_||0)+v.X_-c.vx;v.oz_=(v.oz_||0)+v.Z_-c.vz;v.X=c.rx;v.Z=c.rz;v.X_=v.sx=v.ax=c.vx;v.Z_=v.sz=v.az=c.vz;v.cx=c.rx;v.cz=c.rz}
+    // gomme les chocs, sans retard ; une image longue est découpée en petits pas, le long du trajet de la voiture
+    const n=Math.max(1,Math.ceil(dt/.009)),q=dt/n,e=1-Math.exp(-q*7),T1=.13,x0=v.cx??c.rx,z0=v.cz??c.rz,ax=v.ax??c.vx,az=v.az??c.vz;for(let i=1;i<=n;i++){const u=i/n;v.sx+=(lerp(ax,c.vx,u)-v.sx)*e;v.sz+=(lerp(az,c.vz,u)-v.sz)*e;damp(v,'X',lerp(x0,c.rx,u)+v.sx*T1,T1,q);damp(v,'Z',lerp(z0,c.rz,u)+v.sz*T1,T1,q)}v.cx=c.rx;v.cz=c.rz;v.ax=c.vx;v.az=c.vz;
+    damp(v,'h',H,.9,dt);damp(v,'gy',c.ry,.4,dt);
+    const av=(S.ph==='count'||S.ph==='garage'?24:Math.max(0,24-S.t*16))*.5,dx=v.sx*.24+Math.cos(c.a)*av,dz=v.sz*.24+Math.sin(c.a)*av,mr=v.h*asp*.17,mf=v.h/SP*.11,R=dx*ra+dz*rb,F=dx*fa+dz*fb,k=1/Math.max(1,Math.hypot(R/mr,F/mf)),h=V.fov?v.h*.03/SP:0,tr=R*k,tf=F*k-h,X=tr*ra+tf*fa,Y=tr*rb+tf*fb;
+    if(v.ox==null){v.ox=X;v.oz=Y;v.ox_=v.oz_=0}damp(v,'ox',X,.75,dt);damp(v,'oz',Y,.75,dt);v.vx=v.X_+v.ox_;v.vz=v.Z_+v.oz_;vise(v,v.X+v.ox,v.Z+v.oz,asp,V)}
+  function vise(v,x,z,asp,V){const [fa,fb]=V.f,SP=Math.sin(V.p),CP=Math.cos(V.p);v.look.set(x,v.gy,z);const c=v.cam,D=V.fov?v.h/2/Math.tan(V.fov*Math.PI/360):520;c.position.set(v.look.x+fa*CP*D,v.look.y+SP*D,v.look.z+fb*CP*D);c.up.set(0,1,0);c.lookAt(v.look);
     if(V.fov)c.aspect=asp;else{c.top=v.h/2;c.bottom=-v.h/2;c.right=v.h*asp/2;c.left=-c.right}c.updateProjectionMatrix();
   }
   // écran commun : un joueur trop loin derrière est ramené dans le groupe
@@ -639,9 +654,9 @@ async function host(solo){
     else if(WEB&&s){$('join').classList.add('web');$('how').textContent='Sur votre téléphone, ouvrez '+location.host+location.pathname.replace(/\/(index\.html)?$/,'')+' puis entrez ce code :';$('addr').textContent=code}
     else if(WEB)$('how').textContent='Salon indisponible, nouvel essai…'}).then(f=>{send=f;if(T)tell()});
   /* boucle */
-  let last=performance.now(),rest=0,tick=0,som=0,nim=0,essai=null,fige=0,ecran=1/60,cad=[],nf=0,tf2=0;const ombres=()=>{gl.shadowMap.autoUpdate=!low&&q2>.9};
-  function frame(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;
-    if(raw>.004&&raw<.05){cad.push(raw);if(cad.length>=40){const m=cad.sort((a,b)=>a-b)[20];if(m<ecran){if(m<ecran*.8){fige=0;essai=null}ecran=Math.max(1/125,m)}cad=[]}}
+  let last=performance.now(),rest=0,tick=0,som=0,nim=0,essai=null,fige=0,ecran=1/60,der=0,cad=[],nf=0,tf2=0;const ombres=()=>{gl.shadowMap.autoUpdate=!low&&q2>.9};
+  function frame(now){const brut=Math.max(0,(now-last)/1000),dt=Math.min(.05,brut);last=now;let raw=brut;{const N=[1/120,1/90,1/60].find(n=>Math.abs(ecran/n-1)<.09);if(N&&brut<.12){const u=Math.max(1,Math.round((brut+der)/N))*N;if(Math.abs(u-brut-der)<N*.4){der+=brut-u;raw=u}else der=0}else der=0}
+    if(brut>.004&&brut<.05){cad.push(brut);if(cad.length>=40){const m=cad.sort((a,b)=>a-b)[20];if(m<ecran){if(m<ecran*.8){fige=0;essai=null}ecran=Math.max(1/122,m)}cad=[]}}
     if(voirFps()){nf++;if((tf2+=raw)>.5){$('fps').textContent=Math.round(nf/tf2)+' fps';nf=tf2=0}}
     const cache=!!loading||TEL&&(S.ph==='lobby'||S.ph==='garage'||S.ph==='end'&&TEL.ouvert);if(cache&&S.pod&&!S.pod.mu){S.pod.mu=1;CEREM.stop()} // un panneau recouvre la course : rien à calculer ni à dessiner
     if(raw<.25&&Wd&&!cache&&!S.pod&&!S.pa&&document.visibilityState==='visible'){som+=raw;nim++;if(som>2.2){const m=som/nim;som=nim=0; // un écran bridé à 30 images par seconde (mode économie) n'y gagne rien : on lui rend sa netteté
@@ -655,7 +670,7 @@ async function host(solo){
     if(TEL&&!CLI&&!S.pa&&(S.ph==='race'||S.ph==='count')&&(tf+=raw)>.045){tf=0;photo()}
     if(S.ph==='race'&&!CLI){const hu=cars.filter(c=>!c.bot&&!c.p.gone),fete=hu.some(c=>c.fin!=null&&(c.finT==null||enFete(c)));if(S.mode==='C'?S.t>150:S.first&&(S.t-S.first>32||!fete&&(cars.every(c=>c.fin!=null)||hu.length&&hu.every(c=>c.fin!=null))))finish()}
     if(cache&&ac&&!muet)MOT.maj([],0);muet=cache; // course quittée ou panneau ouvert : les moteurs se taisent, ils repartent avec la course
-    if(!window.__pause&&!cache&&(!S.pa||++pim>14)){pim=0;render(S.pa?0:dt)}carte();if((tick+=dt)>.2){tick=0;hud();musique();if(T)tell()}requestAnimationFrame(frame)}
+    if(!window.__pause&&!cache&&(!S.pa||++pim>14)){pim=0;render(S.pa?0:vrai)}carte();if((tick+=dt)>.2){tick=0;hud();musique();if(T)tell()}requestAnimationFrame(frame)}
   new ResizeObserver(()=>layout()).observe($('wrap'));
   layout();setTrack(0);sync();if(solo)local('touch','Moi');requestAnimationFrame(frame);if(CLI){TEL.recv=recv;TEL.f=recale}
   window.__vg={animate,fete3,get T(){return T},gather,depart,spawn,finish,choix,get ac(){return ac},S,leader,step,players,render,setTrack,start,overlap,get cars(){return cars},get W(){return Wd},mix:v=>{mix=v},views:()=>views,gl};
