@@ -8,7 +8,7 @@ const LD={},load=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createE
 const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=37');await load('vitrine.js?v=35');VITRINE.go(f)}catch{}};
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=39;
+const VER=40;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Entre téléphones ----------
@@ -194,6 +194,7 @@ async function host(solo){
   const fmt=t=>t==null?'—':t>=60?(t/60|0)+':'+(t%60).toFixed(2).padStart(5,'0'):t.toFixed(2)+' s';
   /* son */
   let ac;const beep=(f,d=.12,v=.12,ty='square')=>{if(!S.snd||!ac||ac.state!=='running')return;const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)};
+  let muet=false;document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.visibilityState==='hidden')ac.suspend().catch(()=>{});else ac.resume().catch(()=>{})}); // appli en arrière-plan : silence
   const wake=()=>{try{if(!ac){ac=new AudioContext();MOT.init(ac)}ac.resume().catch(()=>{})}catch{}};
   addEventListener('pointerdown',wake);addEventListener('keydown',wake);if(TEL)for(const t of ['touchend','click'])addEventListener(t,wake,true);if(!solo)wake();
   // musique du circuit : douce dans le salon, pleine en course, en retrait sur le podium
@@ -593,6 +594,7 @@ async function host(solo){
     if(CLI)avance(now,vrai);else if(Wd&&!cache){rest+=vrai;while(rest>=1/120){rest-=1/120;if(S.ph!=='count')S.t+=1/120;step(1/120)}mix=rest*120;gather(dt)}
     if(TEL&&!CLI&&(S.ph==='race'||S.ph==='count')&&(tf+=raw)>.045){tf=0;photo()}
     if(S.ph==='race'&&!CLI){const hu=cars.filter(c=>!c.bot&&!c.p.gone),fete=hu.some(c=>c.fin!=null&&(c.finT==null||enFete(c)));if(S.mode==='C'?S.t>150:S.first&&(S.t-S.first>32||!fete&&(cars.every(c=>c.fin!=null)||hu.length&&hu.every(c=>c.fin!=null))))finish()}
+    if(cache&&ac&&!muet)MOT.maj([],0);muet=cache; // course quittée ou panneau ouvert : les moteurs se taisent, ils repartent avec la course
     if(!window.__pause&&!cache)render(dt);carte();if((tick+=dt)>.2){tick=0;hud();musique();if(T)tell()}requestAnimationFrame(frame)}
   new ResizeObserver(()=>layout()).observe($('wrap'));
   layout();setTrack(0);sync();if(solo)local('touch','Moi');requestAnimationFrame(frame);if(CLI){TEL.recv=recv;TEL.f=recale}
