@@ -222,7 +222,9 @@ button,input,#join,.bil,#card li,#brake,#steer{color:var(--ink)}#card li.tete,.g
 .tit i{position:absolute;inset:0;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat;overflow:hidden;pointer-events:none}.tit i::after{content:'';position:absolute;top:-20%;bottom:-20%;left:0;width:24%;background:linear-gradient(90deg,#fff0,#ffffff80 50%,#fff0);transform:translateX(-160%) skewX(-14deg);animation:reflet 4.2s var(--d,0s) ease-in-out infinite}@keyframes reflet{0%,55%{transform:translateX(-160%) skewX(-14deg)}85%,100%{transform:translateX(520%) skewX(-14deg)}}@media(prefers-reduced-motion:reduce){.tit i{display:none}}
 .bil .tit{height:52px}.bil>div:nth-child(2){padding:7px 8px 9px!important;text-align:center;background:var(--fb,#23225a)}.bil small{color:#e9e8ff;font-size:13px!important;margin-top:4px!important}
 .bil[data-b=tokyo]{--fb:linear-gradient(#2a1452,#170b34)}.bil[data-b=foret]{--fb:linear-gradient(#14382a,#0a2118)}.bil[data-b=bonbon]{--fb:linear-gradient(#6a2550,#431434)}.bil[data-b=dubai]{--fb:linear-gradient(#123a5c,#0b2440)}.bil[data-b=egypte]{--fb:linear-gradient(#17505a,#0c3038)}.bil[data-b=recif]{--fb:linear-gradient(#0a3468,#051d42)}.bil[data-b=perou]{--fb:linear-gradient(#16464a,#0b2a30)}.bil[data-b=paris]{--fb:linear-gradient(#1b1d4c,#0f1030)}.bil[data-b=norvege]{--fb:linear-gradient(#1c4478,#102a50)}.bil[data-b=santorin]{--fb:linear-gradient(#2478c8,#14509a)}.bil[data-b=lune]{--fb:linear-gradient(#262b3c,#141824)}.bil[data-b=galaxie]{--fb:linear-gradient(#24104e,#0e0628)}
-@media(min-width:900px){#selg .tit{height:76px}#selg .tra svg{width:92px;height:76px}}#cnm.tit{height:62px;margin-right:4px}#gmn.tit{height:40px}#name .tit{width:250px;height:84px}#load .tit{width:min(78vw,520px);height:min(28vw,190px)}
+@media(min-width:900px){#selg .tit{height:76px}#selg .tra svg{width:92px;height:76px}}.bil>img,.bil>video{grid-area:1/1}.bil>div:nth-child(2){grid-area:2/1}.bil>video{width:100%;height:100%;object-fit:cover;display:block;min-height:0;opacity:0;transition:opacity .25s;pointer-events:none}.bil>video.vu{opacity:1}.bil .tra{z-index:1}
+.bil.film .dep{display:none}#ctr{grid-auto-flow:dense}#ctr .bil.film{grid-column:span 2;height:286px}#ctr .bil.film .tit{height:60px}#ctr .bil.film .tra svg{width:84px;height:74px}@media(orientation:landscape) and (max-height:520px){#ctr .bil.film{height:156px;scroll-margin:8px 0 128px}#ctr .bil.film .tit{height:36px}#ctr .bil.film small{display:none}#ctr .bil.film .tra svg{width:72px;height:62px}}
+#cnm.tit{height:62px;margin-right:4px}#gmn.tit{height:40px}#name .tit{width:250px;height:84px}#load .tit{width:min(78vw,520px);height:min(28vw,190px)}
 /* choix de la voiture */
 .tourne{position:relative;flex:1 1 0;min-height:0}.tourne img{position:absolute;inset:0;width:100%;height:100%;max-height:none!important;object-fit:contain;padding:8%}.tourne canvas{position:absolute;inset:0;width:100%;height:100%}.tourne:has(canvas.la) img{visibility:hidden}
 #gi3{flex:1 1 150px;min-height:150px;max-height:260px}#gv{justify-content:center}#gt{color:#cfceff}
@@ -251,6 +253,6 @@ button,input,#join,.bil,#card li,#brake,#steer{color:var(--ink)}#card li.tete,.g
 
 <script src="qrcode.js"></script>
 <script src="circuits.js?v=39"></script>
-<script src="traces.js?v=39"></script>
-<script src="game.js?v=41"></script>
+<script src="traces.js?v=42"></script>
+<script src="game.js?v=42"></script>
 </body></html>

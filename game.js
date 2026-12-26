@@ -8,7 +8,7 @@ const LD={},load=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createE
 const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=37');await load('vitrine.js?v=35');VITRINE.go(f)}catch{}};
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=41;
+const VER=42;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Entre téléphones ----------
@@ -58,7 +58,14 @@ async function connect(role,onPeer,onState,code){ // onPeer(id, présence ou nul
 /* billet de voyage d'un circuit : photo, talon perforé, nom et ambiance */
 // nom illustré de chaque circuit : une image, avec un reflet qui passe sur les lettres
 function titre(el,i){if(el.dataset.t===String(i))return;el.dataset.t=i;const u='titres/t'+i+'.webp?v=41',im=new Image;im.src=u;im.alt=TR[i].n;const e=document.createElement('i');e.style.webkitMaskImage=e.style.maskImage='url('+u+')';el.classList.add('tit');el.style.setProperty('--d',-(i*.83%4)+'s');el.replaceChildren(im,e)}
-function trace(i){const t=TRACES[i];return `<svg viewBox="-9 -9 ${t.w+18} ${t.h+18}" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${t.d}" stroke="#1d1a2b" stroke-width="13"/><path d="${t.d}" stroke="#fff" stroke-width="7.5"/>${t.e?`<path d="${t.e}" stroke="#1d1a2b" stroke-width="13" stroke-linecap="butt"/><path d="${t.e}" stroke="#fff" stroke-width="7.5"/>`:''}<circle cx="${t.s[0]}" cy="${t.s[1]}" r="6.5" fill="#ff5d4a" stroke="#1d1a2b" stroke-width="2.5"/></svg>`}
+function trace(i){const t=TRACES[i];return `<svg viewBox="-9 -9 ${t.w+18} ${t.h+18}" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${t.d}" stroke="#1d1a2b" stroke-width="13"/><path d="${t.d}" stroke="#fff" stroke-width="7.5"/>${t.e?`<path d="${t.e}" stroke="#1d1a2b" stroke-width="13" stroke-linecap="butt"/><path d="${t.e}" stroke="#fff" stroke-width="7.5"/>`:''}<circle class="dep" cx="${t.s[0]}" cy="${t.s[1]}" r="6.5" fill="#ff5d4a" stroke="#1d1a2b" stroke-width="2.5"/><circle class="pos" r="9" cx="-99" cy="-99" fill="#ff3b3b" stroke="#fff" stroke-width="4"/></svg>`}
+// aperçu : sur la carte choisie, un tour du circuit défile et la voiture avance sur le petit plan
+const APERCU=(()=>{let v=null,carte=null,no=-1,pt=null,ch=null,lg=0,f=null,av=0;
+  const suit=t=>{if(!carte)return;requestAnimationFrame(suit);if(t-av<40||!pt||v.paused||!v.classList.contains('vu'))return;av=t;const [d,K]=f,x=Math.min(v.currentTime,d)/.5,i=Math.min(K.length-2,x|0),a=i===K.length-2?Math.max(.1,d*2-i):1,q=(K[i]+(K[i+1]-K[i])*Math.min(1,(x-i)/a))%1,p=ch.getPointAtLength(q*lg);pt.setAttribute('cx',p.x);pt.setAttribute('cy',p.y)};
+  const stop=()=>{if(!carte)return;v.pause();v.classList.remove('vu');v.remove();v.removeAttribute('src');v.load();pt?.setAttribute('cx',-99);carte.classList.remove('film');carte=null;no=-1};
+  document.addEventListener('visibilitychange',()=>{if(!carte)return;if(document.visibilityState==='visible')v.play().catch(()=>{});else v.pause()});
+  return{stop,lance(b,i){if(carte===b&&no===i)return;stop();if(!v){v=document.createElement('video');v.muted=v.defaultMuted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.disableRemotePlayback=true;v.preload='auto';v.tabIndex=-1;v.addEventListener('playing',()=>v.classList.add('vu'))}
+    carte=b;no=i;f=FILMS[i];b.classList.add('film');const s=b.querySelector('.tra svg');pt=s.querySelector('.pos');ch=s.querySelector('path');lg=ch.getTotalLength();v.src='apercus/a'+i+'.mp4?v=42';b.append(v);v.play().catch(()=>{});requestAnimationFrame(suit);b.scrollIntoView({block:'nearest',behavior:'smooth'})}}})();
 function billet(t,i){const b=document.createElement('button'),im=new Image,d=document.createElement('div'),n=document.createElement('b'),p=document.createElement('small');b.className='bil';im.src='thumbs/t'+i+'.jpg?v=39';im.alt='';titre(n,i);b.dataset.b=t.b;p.textContent=t.grip<.6?'Ça glisse beaucoup':t.grip<.95?'Ça glisse un peu':'Bonne adhérence';d.append(n,p);const c=document.createElement('div');c.className='tra';c.innerHTML=trace(i);b.append(im,d,c);return b}
 const QUAL=['Vitesse','Accélération','Virages','Facilité'];
 const barres=v=>{const d=document.createElement('div');d.className='jau';QUAL.forEach((t,i)=>{const q=document.createElement('div'),a=document.createElement('b'),g=document.createElement('span'),n=v.bar[i];a.textContent=t;g.className=n>=3?'fort':n===1?'bas':'';g.setAttribute('role','img');g.setAttribute('aria-label',n+' sur 4');for(let k=0;k<4;k++){const u=document.createElement('i');if(k<n)u.className='on';g.append(u)}q.append(a,g);d.append(q)});return d};
@@ -98,7 +105,7 @@ function pad(code,solo){
   $('cb-').onclick=()=>set('bots',Math.max(0,cf.bots-1));$('cb+').onclick=()=>set('bots',Math.min(room8,cf.bots+1));
   for(const [i,k,mx] of [['cm','man',8],['ct','laps',10]]){$(i+'-').onclick=()=>set(k,Math.max(1,cf[k]-1));$(i+'+').onclick=()=>set(k,Math.min(mx,cf[k]+1))}
   function paint(){if(!cf)return;$('cmn').textContent=cf.man;$('ctn').textContent=cf.laps;const t=TR[cf.tr]||TR[0],p=TR[cf.pick]?cf.pick:cf.tr;$('cho').hidden=!cf.sel;$('reg').hidden=!!cf.sel;$('cim').src='thumbs/t'+cf.tr+'.jpg?v=39';dessin($('cit'),cf.tr);titre($('cnm'),cf.tr);$('cds').textContent=t.s;
-    [...$('ctr').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===p));$('cok').textContent='En route : '+TR[p].n;if(cf.sel&&seen!==p){seen=p;$('ctr').children[p]?.scrollIntoView({block:'nearest'})}if(!cf.sel){if(seen!==-1)$('chef').scrollTop=0;seen=-1}
+    [...$('ctr').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===p));$('cok').textContent='En route : '+TR[p].n;if(cf.sel&&seen!==p){seen=p;0}if(cf.sel)APERCU.lance($('ctr').children[p],p);else if(TEL||!$('sel')||$('sel').hidden)APERCU.stop();if(!cf.sel){if(seen!==-1)$('chef').scrollTop=0;seen=-1}
     for(const row of document.querySelectorAll('#chef [data-o]'))for(const b of row.querySelectorAll('button'))b.setAttribute('aria-pressed',String(cf[row.dataset.o])===b.dataset.v);
     $('cbn').textContent=Math.min(cf.bots,room8);$('rcb').hidden=$('rcl').hidden=cf.mode==='C'}
   const prendre=(m,c)=>{auto_=[m,c];chx=Date.now();rd=0;store.set('vg-me',JSON.stringify({n:$('nm').value.trim(),a:auto_}));push();voir();try{navigator.vibrate?.(8)}catch{}};
@@ -119,7 +126,7 @@ function pad(code,solo){
     const h=[...hosts.values()].sort((a,b)=>b.t-a.t)[0],info=t=>{$('info').textContent=t};
     $('st').textContent=on===null?"Connexion impossible ici. Utilisez le lien partagé avec votre compte Claude, ou la version Wi-Fi.":!on?'Connexion…':h?'Grand écran trouvé.':'En attente du grand écran…';
     const x0=h&&h.s?.[pid],x=x0&&x0[6]&&(h.ph==='race'||h.ph==='count')?undefined:x0,chef=!!(h&&x&&h.ld===pid),lob=h?.ph==='lobby',end=h?.ph==='end',run=!!h&&!lob&&!end,ok=!!(on&&h);
-    $('chef').hidden=!(ok&&chef&&lob);$('suite').hidden=true;const gar=h?.ph==='garage';
+    if(!(ok&&chef&&lob)&&!$('chef').hidden)APERCU.stop();$('chef').hidden=!(ok&&chef&&lob);$('suite').hidden=true;const gar=h?.ph==='garage';
     // fin de course : tout le monde passe tout de suite au choix de la voiture, et le meneur choisit le circuit sur le même écran
     if(end&&h.gi!==finG){finG=h.gi;finD=Date.now();ouvert=0;nxT=0}if(end&&!nxT)nx=h.nx|0;const ouv=!!(end&&!h.fi&&x&&(!tel()||ouvert===finG||Date.now()-finD>7000));if(ouv)ouvert=finG;if(TEL)TEL.ouvert=ouv;
     const nouv=!!(end&&h.fi&&chef&&Date.now()-finD>5000&&(!TEL||!$('res').hidden));$('pch').hidden=!(ok&&end&&x&&!ouv&&(h.fi?nouv:tel()));{const u=h?.fi?'Nouvelle partie':'Choisir ma voiture';if($('pch').textContent!==u)$('pch').textContent=u}$('gmap').hidden=!(end&&chef);if(end&&chef){const u='thumbs/t'+nx+'.jpg?v=39';if($('gmi').getAttribute('src')!==u)$('gmi').src=u;dessin($('gmt'),nx);titre($('gmn'),nx)}prets=h?.pr&&h.pr[1]>1?' '+h.pr[0]+'/'+h.pr[1]:'';
@@ -221,7 +228,7 @@ async function host(solo){
   /* circuit */
   const list=$('selg');let routes=0;
   function choix(o){S.sel=o?1:0;if(o)S.pick=S.tr;montre();sync()}
-  function montre(){const on=S.sel&&S.ph==='lobby'&&!TEL;$('sel').hidden=!on;if(!on)return;$('selw').textContent=leader()?leader().n+' choisit la destination':'Cliquez sur une destination';[...list.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===S.pick));
+  function montre(){const on=S.sel&&S.ph==='lobby'&&!TEL;$('sel').hidden=!on;if(!on){if(!TEL)APERCU.stop();return}APERCU.lance(list.children[S.pick]||list.children[0],S.pick||0);$('selw').textContent=leader()?leader().n+' choisit la destination':'Cliquez sur une destination';[...list.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===S.pick));
     // tracé, virages et étages : calculés une seule fois, un circuit par image
     if(!routes){routes=1;let i=0;const one=()=>{const t=build(TR[i]),b=list.children[i];let n=0,sg=0;for(const p of t.pts)if(p.c>.012&&Math.sign(p.cs)!==sg){sg=Math.sign(p.cs);n++}b.querySelector('small').textContent=n+' virages · '+(t.et3!=null?3:2)+' étages · '+(t.croix.length+t.viad.length+t.pass.length)+' ponts';if(++i<TR.length)requestAnimationFrame(one)};one()}}
   TR.forEach((t,i)=>{const b=billet(t,i);b.onclick=()=>{if(leader())return;S.sel=0;montre();if(i!==S.tr)setTrack(i);sync()};list.append(b)});$('chx').onclick=()=>choix(1);$('selx').onclick=()=>choix(0);$('selh').onclick=()=>{let i;do i=Math.random()*TR.length|0;while(i===S.tr);list.children[i].click()};
@@ -343,7 +350,7 @@ async function host(solo){
   function camera(v,L,dt,asp){
     // cadrage : boîte de toutes les voitures suivies, dans le plan de l'écran, avec anticipation
     const V=VUE[S.view],[ra,rb]=V.r,[fa,fb]=V.f,SP=Math.sin(V.p),CP=Math.cos(V.p),Z=CAMS[S.cam][1]*V.z*(L.length===1&&L[0].pres?.94:1);
-    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,gy=0;for(const c of L){const av=S.ph==='count'||S.ph==='garage'?24:Math.max(0,24-S.t*16),px=c.rx+c.vx*.8+Math.cos(c.a)*av,pz=c.rz+c.vz*.8+Math.sin(c.a)*av; // la route devant chaque voiture reste visible
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,gy=0;for(const c of L){const av=S.ph==='count'||S.ph==='garage'?24:Math.max(0,24-S.t*16),pl=S.plan??.8,px=c.rx+c.vx*pl+Math.cos(c.a)*av,pz=c.rz+c.vz*pl+Math.sin(c.a)*av; // la route devant chaque voiture reste visible
       gy+=c.ry/L.length;for(const [x,y,z] of [[c.rx,c.ry,c.rz],[px,c.ry,pz]]){const r=x*ra+z*rb,u=-(x*fa+z*fb)*SP+y*CP;x0=Math.min(x0,r);x1=Math.max(x1,r);y0=Math.min(y0,u);y1=Math.max(y1,u)}}
     const MAX=180,H=Math.min(MAX,Math.max(Z,y1-y0+26,(x1-x0+34)/asp,Z*.85/asp)),cx=(x0+x1)/2,cy=(y0+y1)/2+(V.fov?H*.03:0);
     if(!v.cam||v.view!==S.view){v.view=S.view;v.cam=V.fov?new THREE.PerspectiveCamera(V.fov,asp,20,1200):new THREE.OrthographicCamera(-1,1,1,-1,1,1400);v.r=cx;v.u=cy;v.h=H;v.gy=gy;v.r_=v.u_=v.h_=v.gy_=0;v.look=new THREE.Vector3}
