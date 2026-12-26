@@ -63,5 +63,5 @@ const ORN={
 11:(x,o)=>{const X=o.W-o.pad*.85,Y=o.pad*1.2,r=o.P*.15;o.tube(x,c=>{c.beginPath();c.arc(X,Y,r,0,7);c.stroke()},'#ffb35c',o.E*.6);o.tube(x,c=>{c.beginPath();c.ellipse(X,Y,r*2.05,r*.5,-.4,-.35,Math.PI+.35);c.stroke()},'#ff7be0',o.E*.5)}};
 // recadrage serré, avec la place du halo
 function cadre(c){const x=c.getContext('2d'),W=c.width,H=c.height,d=x.getImageData(0,0,W,H).data;let a=W,b=0,e=H,f=0;for(let y=0;y<H;y+=2)for(let q=0;q<W;q+=2)if(d[(y*W+q)*4+3]>6){a=Math.min(a,q);b=Math.max(b,q);e=Math.min(e,y);f=Math.max(f,y)}return[a,e,b-a+2,f-e+2]}
-window.go=async()=>{await document.fonts.load("100px 'Bowlby One'",'Forêtï');return M.map((_,i)=>{const [n,p]=fais(i),[a,e,w,g]=cadre(n),h=M[i].L.length>1?270:190,W=Math.round(w*h/g);return[W,h,...[n,p].map((c,k)=>{const o=cv(W,h),x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,a,e,w,g,0,0,W,h);return o.toDataURL('image/webp',k?.5:.86)})]})}
+window.go=async()=>{await document.fonts.load("100px 'Bowlby One'",'Forêtï');window.KK=270/cadre(fais(1)[0])[3];return M.map((_,i)=>{const [n,p]=fais(i),[a,e,w,g]=cadre(n),h=Math.round(g*window.KK),W=Math.round(w*window.KK);return[W,h,...[n,p].map((c,k)=>{const o=cv(W,h),x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,a,e,w,g,0,0,W,h);return o.toDataURL('image/webp',k?.5:.86)})]})}
 </script>

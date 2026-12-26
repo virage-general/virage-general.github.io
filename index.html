@@ -233,8 +233,10 @@ button,input,#join,.bil,#card li,#brake,#steer{color:var(--ink)}#card li.tete,.g
 @media(orientation:landscape) and (max-height:520px){#cst{padding:3px 16px 2px;margin:-4px -16px 0}#cst button{width:74px;height:38px}#cst img{height:38px;border-radius:9px}#cst span{display:none}#ctr .bil.ici,#ctr .bil.avant,#ctr .bil.apres{grid-template:minmax(0,1fr)/minmax(0,1.9fr) minmax(0,1fr)}#ctr .bil>img,#ctr .bil>video{grid-area:1/1}#ctr .bil>div:nth-child(2){grid-area:1/2;display:grid;align-content:center;padding:8px 64px 8px 10px!important}#ctr .bil .tra{left:64px;right:auto!important}#ctr .bil .tra svg{width:66px;height:58px}#cga,#cdr{top:calc(50% - 50px)!important;height:100px;width:60px}#cho #cba{display:grid;grid-template-columns:1fr 1fr 2fr;padding:4px 0 8px}#cho #cok{grid-column:3;min-height:48px;margin:0}}
 #gmap #gmc{font:700 15px/1 Outfit,sans-serif;padding:0 13px}.apres #cno{display:none}#chef.apres #chz{grid-column:1/3}
 /* noms : enseignes au néon */
-.tit{display:block;line-height:0}.tit canvas{position:static!important;display:inline-block!important;height:var(--h,44px)!important;min-height:0!important;width:auto!important;max-width:100%!important;object-fit:contain!important;border-radius:0!important;outline:0!important}
-.bil .tit{--h:86px}#cnm.tit{--h:56px;text-align:left}#cnm canvas{object-position:left}#gmn.tit{--h:36px}#gmn canvas{object-position:left}#name .tit{--h:96px}#load .tit{--h:min(30vh,200px)}#load .tit canvas{max-width:86vw}
+.tit{display:flex!important;align-items:center;justify-content:center;line-height:0;width:100%;height:var(--h,auto);container-type:inline-size}.tit canvas{position:static!important;display:block!important;flex:none;width:min(calc(var(--w)*var(--e,1)*1px),calc(var(--p)*var(--l,1cqw)))!important;height:auto!important;min-height:0!important;max-width:none!important;border-radius:0!important;outline:0!important}
+/* même taille de lettres pour toutes les maps : seule la place disponible réduit l'ensemble, d'un même facteur */
+.bil .tit{--h:96px;--l:1.05cqw}#cnm.tit{justify-content:flex-start}#cnm.tit{--e:.7;--h:62px}#gmn{font:400 16px/1.1 'Bowlby One',Impact,sans-serif!important;color:var(--t);color:color-mix(in srgb,var(--t) 40%,#fff);text-shadow:0 0 7px var(--t)}#name .tit{--e:.9;--h:84px;width:330px}#load .tit{--e:2;--h:auto;width:86vw}.bil>div:nth-child(2){padding-left:2px!important;padding-right:2px!important}
+@media(orientation:landscape) and (max-height:520px){.bil .tit{--h:62px;--l:1cqw}#ctr .bil>div:nth-child(2){padding-left:8px!important}}
 /* pause */
 #pz{width:52px;padding:0;display:grid;place-items:center}#pz[hidden],#pau[hidden],#paut[hidden]{display:none}#pau{position:fixed;inset:0;z-index:9;background:#1c1b45d9;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:auto!important;touch-action:none}#pau *{pointer-events:auto}#paun{font-size:54px;line-height:1.1}#paup{font-size:17px;font-weight:600;color:#cfcdf0;min-height:24px}#paub{display:grid;gap:12px;width:min(300px,78vw);margin-top:14px}#paub[hidden]{display:none}#paub button{min-height:60px;font-size:20px}#pauq{background:var(--clair);color:#fff}
 #paut{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:#1c1b45a8;color:#fff;font-size:clamp(60px,10vw,150px)}
@@ -270,5 +272,5 @@ button,input,#join,.bil,#card li,#brake,#steer{color:var(--ink)}#card li.tete,.g
 <script src="qrcode.js"></script>
 <script src="circuits.js?v=46"></script>
 <script src="traces.js?v=43"></script>
-<script src="noms.js?v=47"></script><script src="game.js?v=47"></script>
+<script src="noms.js?v=48"></script><script src="game.js?v=48"></script>
 </body></html>

@@ -8,7 +8,7 @@ const LD={},load=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createE
 const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=46');await load('vitrine.js?v=35');VITRINE.go(f)}catch{}};
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=47;
+const VER=48;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Entre téléphones ----------
@@ -58,7 +58,7 @@ async function connect(role,onPeer,onState,code){ // onPeer(id, présence ou nul
 /* billet de voyage d'un circuit : photo, talon perforé, nom et ambiance */
 // nom d'un circuit : enseigne au néon dessinée pour chaque map (outils/noms.html)
 const TEINTE=['#ff4fb0','#5fe04a','#ff7cc0','#ffb300','#ff9a3d','#2fc8ff','#ff6a3c','#ffc53a','#6cc6ff','#4f8dff','#9fb4e8','#9a6bff'];
-function titre(el,i){if(el.dataset.t===String(i))return;el.dataset.t=i;el.classList.add('tit');ENSEIGNE.pose(el,i)}
+function titre(el,i){if(el.dataset.t===String(i))return;el.dataset.t=i;if(el.id==='gmn'){el.textContent=TR[i].n;el.style.setProperty('--t',TEINTE[i]);return}el.classList.add('tit');ENSEIGNE.pose(el,i)}
 function trace(i){const t=TRACES[i];return `<svg viewBox="-9 -9 ${t.w+18} ${t.h+18}" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${t.d}" stroke="#1d1a2b" stroke-width="13"/><path d="${t.d}" stroke="#fff" stroke-width="7.5"/>${t.e?`<path d="${t.e}" stroke="#1d1a2b" stroke-width="13" stroke-linecap="butt"/><path d="${t.e}" stroke="#fff" stroke-width="7.5"/>`:''}<circle class="dep" cx="${t.s[0]}" cy="${t.s[1]}" r="6.5" fill="#ff5d4a" stroke="#1d1a2b" stroke-width="2.5"/><circle class="pos" r="9" cx="-99" cy="-99" fill="#ff3b3b" stroke="#fff" stroke-width="4"/></svg>`}
 // aperçu : sur la carte choisie, un tour du circuit défile et la voiture avance sur le petit plan
 // Les films des maps voisines sont prêts d'avance (et leur première image affichée) : en changeant de map, les voitures roulent tout de suite.

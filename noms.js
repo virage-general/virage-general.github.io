@@ -2,7 +2,7 @@
 /* Enseignes au néon : contour fixe et net (noms/c*.webp), et une petite scène qui bouge à l'intérieur des lettres (découpée par noms/m*.webp).
    Seules les enseignes réellement visibles sont animées. */
 const ENSEIGNE=(()=>{
-  const DIM=[[605,190],[927,270],[1049,270],[700,190],[630,190],[675,270],[723,190],[679,190],[799,190],[1226,190],[748,270],[981,190]],V='?v=47',T2=Math.PI*2,im={},scene=document.createElement('canvas'),sx=scene.getContext('2d'),vus=new Set;
+  const DIM=[[613,192],[927,270],[1127,290],[564,153],[685,206],[749,300],[593,156],[538,151],[759,180],[848,132],[714,258],[738,143]],V='?v=48',ECH=86/270,LM=Math.max(...DIM.map(d=>d[0])),T2=Math.PI*2,im={},scene=document.createElement('canvas'),sx=scene.getContext('2d'),vus=new Set;
   const img=(k,i)=>im[k+i]||(im[k+i]=new Promise(ok=>{const e=new Image;e.onload=()=>ok(e);e.onerror=()=>{delete im[k+i];ok(null)};e.src='noms/'+k+i+'.webp'+V}));
   const h=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)},mod=(a,b)=>((a%b)+b)%b;
   const fond=(x,W,H,...c)=>{const g=x.createLinearGradient(0,H*.12,0,H*.92);c.forEach((k,i)=>g.addColorStop(i/(c.length-1),k));x.fillStyle=g;x.fillRect(0,0,W,H)};
@@ -46,5 +46,5 @@ const ENSEIGNE=(()=>{
   let raf=0,der=0;const fixe=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const tour=n=>{if(!vus.size){raf=0;return}raf=requestAnimationFrame(tour);if(n-der<30)return;der=n;for(const c of vus)if(c.isConnected)dessine(c,n/1000);else{vus.delete(c);io.unobserve(c)}};
   const io=new IntersectionObserver(L=>{for(const e of L){if(e.isIntersecting)vus.add(e.target);else vus.delete(e.target)}if(vus.size&&!raf&&!fixe)raf=requestAnimationFrame(tour)});
-  return{pose(el,i){let c=el.firstElementChild;if(!c){c=document.createElement('canvas');c.setAttribute('role','img');el.replaceChildren(c);io.observe(c)}c.i=i;c.C=null;[c.width,c.height]=DIM[i];c.setAttribute('aria-label',TR[i].n);Promise.all([img('c',i),img('m',i)]).then(C=>{if(c.i===i){c.C=C;dessine(c,performance.now()/1000)}})},S,dessine}
+  return{pose(el,i){let c=el.firstElementChild;if(!c){c=document.createElement('canvas');c.setAttribute('role','img');el.replaceChildren(c);io.observe(c)}c.i=i;c.C=null;[c.width,c.height]=DIM[i];el.style.setProperty('--w',(DIM[i][0]*ECH).toFixed(1));el.style.setProperty('--p',(DIM[i][0]/LM*100).toFixed(2));c.setAttribute('aria-label',TR[i].n);Promise.all([img('c',i),img('m',i)]).then(C=>{if(c.i===i){c.C=C;dessine(c,performance.now()/1000)}})},S,dessine}
 })();
