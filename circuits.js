@@ -4,6 +4,7 @@ const CASE=58,DS=3,HW=10,LIM=HW+1.5,EL=HW-8; // demi-largeur de route, position 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const noise=(x,z)=>(Math.sin(x*.021+z*.013)+Math.sin(z*.027-x*.011+1.7)+Math.sin((x+z)*.043+.6)*.5)/2.5;
+const seine=x=>20+50*Math.sin(x*.011+5.5)-.35*x,seineD=(x,z)=>(z-seine(x))/Math.hypot(1,.55*Math.cos(x*.011+5.5)-.35); // cours de la Seine, et distance à son milieu
 const TR=[
 {n:'Tokyo',s:'Néons, cerisiers et rues en épingle',b:'tokyo',grip:1,r:0,g:'22 32 42 52 51 50 40 41 51 61 60 70 71 72 62 63 64 74 73 63 53 54 44 43 33 34 24 23 13 14 04 03 02 12 11 01 00 10 20 21'},
 {n:'Forêt enchantée',s:'Des lacets entre les champignons géants',b:'foret',grip:1,r:1,g:'25 35 45 55 54 44 34 33 43 53 52 42 32 31 30 40 41 31 21 20 10 11 01 02 12 22 23 13 03 04 05 15 14 24'},
@@ -12,13 +13,13 @@ const TR=[
 {n:'Égypte',s:'Le labyrinthe des pyramides et du sphinx',b:'egypte',grip:0.95,r:0,g:'41 51 61 71 70 60 61 62 72 73 63 64 74 75 65 55 54 53 43 44 45 35 34 33 23 24 25 15 05 04 14 13 03 02 01 11 12 22 32 31 30 40'},
 {n:'Récif englouti',s:'Trois ponts au fond de la mer',b:'recif',grip:0.9,r:1,g:'13 23 33 43 42 32 33 34 24 25 35 45 44 54 64 65 55 54 53 63 73 72 62 61 60 70 71 61 51 50 40 41 31 30 20 21 11 10 00 01 02 12'},
 {n:'Pérou',s:'Des lacets à flanc de montagne',b:'perou',grip:0.95,pente:-.07,r:2,g:'40 50 60 70 71 61 51 52 62 72 73 74 64 63 53 54 44 34 33 43 42 32 22 23 24 14 13 12 02 01 00 10 11 21 20 30 31 41'},
-{n:'Le bureau géant',s:'Des voitures miniatures sur un tapis de découpe',b:'bureau',grip:1,r:3,g:'32 42 52 62 63 53 52 51 61 60 50 40 41 31 30 20 10 11 21 22 12 13 23 24 14 15 25 35 34 44 54 55 45 44 43 33'},
+{n:'Paris',s:'La nuit, entre la tour Eiffel et la Seine',b:'paris',grip:1,nv:0,r:0,g:'30 40 50 60 61 62 52 42 43 44 54 64 63 53 43 33 32 31 21 22 23 24 34 35 25 15 05 04 14 13 03 02 12 11 01 00 10 20'},
 {n:'Norvège',s:'Le village de Noël, et ça glisse',b:'norvege',grip:0.62,r:0,g:'41 51 61 71 70 60 61 62 72 73 63 64 54 53 52 42 43 44 34 33 32 22 23 24 14 04 03 13 12 11 01 00 10 20 21 31 30 40'},
 {n:'Santorin',s:'Ruelles blanches au-dessus de la mer',b:'santorin',grip:1,pente:-.03,y0:11,r:1,g:'23 33 43 53 52 51 41 42 52 62 61 71 72 73 63 64 74 75 65 55 54 44 45 35 34 24 14 15 05 04 03 13 12 02 01 00 10 20 21 31 32 22'},
 {n:'Station lunaire',s:'Entre cratères, dômes et fusées',b:'lune',grip:0.9,r:2,g:'30 40 50 60 61 51 41 42 52 62 63 53 54 55 65 64 54 44 43 33 23 24 25 35 34 24 14 15 05 04 03 13 12 02 01 11 21 22 32 31'},
 {n:'Galaxie',s:'Une piste suspendue sous les étoiles filantes',b:'galaxie',grip:0.9,r:3,g:'31 41 51 61 60 50 51 52 62 63 64 54 53 43 44 34 24 23 22 32 33 23 13 14 04 03 02 12 11 10 00 01 11 21 20 30'}
 ];
-const BOSSES={foret:2,bonbon:3,egypte:3,perou:2,bureau:2,norvege:2,lune:3,galaxie:2},MONT=7,DESC=12,RL=20,BH=5.4; // circuits à tremplins ; place avant et après (en pas de 3 m), longueur et hauteur de la rampe
+const BOSSES={foret:2,bonbon:3,egypte:3,perou:2,paris:2,norvege:2,lune:3,galaxie:2},MONT=7,DESC=12,RL=20,BH=5.4; // circuits à tremplins ; place avant et après (en pas de 3 m), longueur et hauteur de la rampe
 function build(t){
   if(t.pts)return t;
   /* tracé : une boucle dessinée case par case ; chaque changement de direction est un arc de cercle, deux d'affilée font un demi-tour,
@@ -66,6 +67,8 @@ function build(t){
   for(const q of t.croix)if(!q[2]){const up=gap(q[0],0)>gap(q[1],0)?q[0]:q[1],lo=up===q[0]?q[1]:q[0];lift(up,Math.max(0,pts[lo].y-pts[up].y)+10.5,8,20)}
   const busy=t.croix.flatMap(q=>[q[0],q[1]]);for(const [c,h,q] of t.et)for(let k=-h-q;k<=h+q;k+=8)busy.push(M(c+k));pts.forEach((p,i)=>{if(p.br&&!busy.some(b=>gap(b,i)<14))busy.push(i)});
   const spot=(m,len,start)=>{let b=-1,bs=1e9;for(let i=start;i<N-start;i+=2){if(busy.some(q=>gap(q,i)<m))continue;let s=0;for(let k=-len;k<=len;k++)s+=pts[M(i+k)].c;const near=pts.some((p,j)=>gap(i,j)>len+18&&(p.x-pts[i].x)**2+(p.z-pts[i].z)**2<1500);if(near)continue;s+=Math.sin(i*2.7+N)*.08;if(s<bs){bs=s;b=i}}if(b>=0)busy.push(b);return b};
+  // la Seine : un pont en dos d'âne à chaque passage
+  if(t.b==='paris'){t.quai=[];for(let i=0;i<N;i++){const a=pts[i],b=pts[M(i+1)];if((a.z-seine(a.x))*(b.z-seine(b.x))<0){if(!pts[i].br)lift(i,4.4,7,15);t.quai.push(i);for(let k=-15;k<=15;k+=5)busy.push(M(i+k))}}}
   // 2. viaducs au-dessus d'un ravin ; 3. passerelles qui enjambent la piste
   for(let k=0;k<(t.nv??2);k++){const i=spot(38,14,52);if(i>=0){t.viad.push(i);lift(i,7.5,7,17)}}
   for(let k=0;k<4;k++){const i=spot(25,4,36);if(i>=0)t.pass.push(i)}

@@ -5,10 +5,10 @@ const LOCAL=window.LOCAL_SERVER||null,$=i=>document.getElementById(i);
 const COL=['#ff5a4e','#35a7ff','#ffe14a','#52d273','#ff9c3a','#c58bff','#ff8fc7','#f4f4f4'];
 const BOTN=['Zélie','Turbo','Marcel','Pixel','Gaston','Olga','Bidule','Nino'];
 const LD={},load=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>{delete LD[f];no(new Error(f))};document.head.append(s)})); // un fichier n'est jamais chargé deux fois
-const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=36');await load('vitrine.js?v=35');VITRINE.go(f)}catch{}};
+const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=37');await load('vitrine.js?v=35');VITRINE.go(f)}catch{}};
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=36;
+const VER=37;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Entre téléphones ----------
@@ -182,7 +182,7 @@ async function host(solo){
   sansZoom($('wrap'),'button,#res,#card');
   $('choose').hidden=true;$('host').hidden=false;$('load').hidden=false;
   const low=solo||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
-  try{await load('three.min.js');await load('monde.js?v=36');if(!window.buildPodium)await load('podium.js?v=36');if(!window.MUS)await load('musique.js');if(!window.MOT)await load('moteurs.js?v=28')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
+  try{await load('three.min.js');await load('monde.js?v=37');if(!window.buildPodium)await load('podium.js?v=36');if(!window.MUS)await load('musique.js?v=37');if(!window.MOT)await load('moteurs.js?v=28')}catch{$('load').textContent='Le jeu ne s’est pas chargé. Vérifiez la connexion, puis rechargez la page.';return}
   const cv=$('cv');let gl;cv.addEventListener('webglcontextlost',e=>e.preventDefault());
   try{gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch{$('load').textContent='Ce navigateur ne peut pas afficher la 3D. Essayez avec Chrome ou Safari à jour.';return}
   gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFShadowMap;gl.setScissorTest(true);
@@ -229,7 +229,7 @@ async function host(solo){
     T=build(TR[S.tr]);const t=T;$('load').hidden=false;$('load').textContent=t.n;const go=()=>{if(T!==t)return;Wd?.dispose();Wd=buildWorld(T,low);scene.add(Wd.root);const B=Wd.B;gl.setClearColor(B.vide?C3('#0b0726'):B.water?C3(B.water[0]):B.ground(4,.5,300,300,99));
       hemi.color.set(B.hemi[0]);hemi.groundColor.set(B.hemi[1]);hemi.intensity=B.hemi[2];CMAT.paint.envMapIntensity=CARM.glass.envMapIntensity=B.night?.4:.42;sun.color.set(B.sun[0]);sun.intensity=B.sun[1];
       $('name').textContent=T.n;const q=document.createElement('small'),b=+store.get('vg8-'+T.n);q.textContent=T.s+(b?' · record '+fmt(b):'');$('name').append(q);sp.fill(0);sg.attributes.position.clearUpdateRanges();sg.attributes.position.needsUpdate=true;spawn();views=[];warm();$('load').hidden=true;loading=0;if(TEL){TEL.lt=S.tr;TEL.pousse?.()}musique();tell();if(then)then();else if(pend){pend=0;start()}};
-    if(now)go();else requestAnimationFrame(()=>setTimeout(go,30))}
+    if(now)go();else{const r=prepSol(T.b);requestAnimationFrame(()=>setTimeout(()=>r.then(go),30))}}
 
   /* voitures */
   const active=()=>[...players.values()].filter(p=>!p.gone);

@@ -2,7 +2,7 @@
 /* Lecteur des musiques originales (musique/<circuit>.mp3). Chaque fichier déborde de 0,15 s avant et après la boucle :
    le point de reprise tombe donc toujours au milieu du son, sans clic. n = longueur de la boucle, k = tonique. */
 const MUS=(()=>{
-  const M={foret:{n:2189793,k:59},dubai:{n:2646000,k:50},recif:{n:2268000,k:62},bureau:{n:1693440,k:60},tokyo:{n:2152678,k:57},galaxie:{n:1788845,k:53},perou:{n:2886545,k:64},egypte:{n:2352000,k:62},lune:{n:3342316,k:60},santorin:{n:2442462,k:62},bonbon:{n:1984500,k:64},norvege:{n:1924364,k:60}};
+  const M={foret:{n:2189793,k:59},dubai:{n:2646000,k:50},recif:{n:2268000,k:62},paris:{n:1427056,k:57},tokyo:{n:2152678,k:57},galaxie:{n:1788845,k:53},perou:{n:2886545,k:64},egypte:{n:2352000,k:62},lune:{n:3342316,k:60},santorin:{n:2442462,k:62},bonbon:{n:1984500,k:64},norvege:{n:1924364,k:60}};
   const cache=new Map();let cur=null,want=null,bus=null,ctx=null,lvl=-1;
   const get=(ac,id)=>{if(!cache.has(id)){if(cache.size>1)cache.delete(cache.keys().next().value);cache.set(id,fetch('musique/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{setTimeout(()=>cache.delete(id),8000);return null}))}return cache.get(id)};
   return{M,etat:()=>({id:want,joue:!!cur,niveau:lvl}),
