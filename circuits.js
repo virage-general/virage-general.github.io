@@ -35,9 +35,9 @@ function build(t){
   for(let k=0;k<5;k++){const o=pts.map(p=>[p.x,p.z,p.y]);for(let i=0;i<N;i++){const a=o[(i+N-1)%N],b=o[(i+1)%N],p=pts[i];p.x=(a[0]+2*o[i][0]+b[0])/4;p.z=(a[1]+2*o[i][1]+b[1])/4;p.y=(a[2]+2*o[i][2]+b[2])/4}}
   const angles=q=>{const n=q.length;for(let i=0;i<n;i++){const a=q[(i+n-1)%n],b=q[(i+1)%n],p=q[i];p.a=Math.atan2(b.z-a.z,b.x-a.x);p.br=p.b>.3;p.sl=(b.y-a.y)/(2*DS)}for(let i=0;i<n;i++)q[i].cs=wrap(q[(i+3)%n].a-q[(i+n-3)%n].a)/(6*DS),q[i].c=Math.abs(q[i].cs)};
   angles(pts);
-  // départ : la portion la plus droite
+  // départ : la portion la plus droite, vue de côté à l'écran pour qu'on sache tout de suite dans quel sens on part
   let best=1e9,bi=0;const seul=pts.map((p,i)=>!pts.some((q,j)=>{const g=Math.abs(i-j);return Math.min(g,N-g)>24&&(q.x-p.x)**2+(q.z-p.z)**2<900}));
-  for(let i=0;i<N;i++){let s=0;for(let k=-34;k<26;k++)if(!seul[(i+k+N)%N])s+=2;for(let k=-24;k<10;k++){const q=pts[(i+k+N)%N];s+=q.c+(q.br?1:0)+Math.abs(q.sl)*.05}if(s<best){best=s;bi=i}}
+  for(let i=0;i<N;i++){let s=0;for(let k=-34;k<26;k++)if(!seul[(i+k+N)%N])s+=2;for(let k=-24;k<10;k++){const q=pts[(i+k+N)%N];s+=q.c+(q.br?1:0)+Math.abs(q.sl)*.05}s+=1.6*smooth(.45,.8,Math.abs(Math.sin(pts[i].a)))+1.6*smooth(.45,.8,Math.abs(Math.sin(pts[(i+N-14)%N].a)));if(s<best){best=s;bi=i}}
   pts=pts.slice(bi).concat(pts.slice(0,bi));
   if(t.es){const [A,lam]=t.es,R=rng(t.b.length*131+t.b.charCodeAt(0)),o=new Float32Array(N);
     // place libre de chaque côté : jamais plus près que 44 d'un autre morceau de piste
