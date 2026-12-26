@@ -8,7 +8,7 @@ const LD={},load=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createE
 const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=37');await load('vitrine.js?v=35');VITRINE.go(f)}catch{}};
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=42;
+const VER=43;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Entre téléphones ----------
@@ -65,7 +65,7 @@ const APERCU=(()=>{let v=null,carte=null,no=-1,pt=null,ch=null,lg=0,f=null,av=0;
   const stop=()=>{if(!carte)return;v.pause();v.classList.remove('vu');v.remove();v.removeAttribute('src');v.load();pt?.setAttribute('cx',-99);carte.classList.remove('film');carte=null;no=-1};
   document.addEventListener('visibilitychange',()=>{if(!carte)return;if(document.visibilityState==='visible')v.play().catch(()=>{});else v.pause()});
   return{stop,lance(b,i){if(carte===b&&no===i)return;stop();if(!v){v=document.createElement('video');v.muted=v.defaultMuted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.disableRemotePlayback=true;v.preload='auto';v.tabIndex=-1;v.addEventListener('playing',()=>v.classList.add('vu'))}
-    carte=b;no=i;f=FILMS[i];b.classList.add('film');const s=b.querySelector('.tra svg');pt=s.querySelector('.pos');ch=s.querySelector('path');lg=ch.getTotalLength();v.src='apercus/a'+i+'.mp4?v=42';b.append(v);v.play().catch(()=>{});requestAnimationFrame(suit);b.scrollIntoView({block:'nearest',behavior:'smooth'})}}})();
+    carte=b;no=i;f=FILMS[i];b.classList.add('film');const s=b.querySelector('.tra svg');pt=s.querySelector('.pos');ch=s.querySelector('path');lg=ch.getTotalLength();v.src='apercus/a'+i+'.mp4?v=43';b.append(v);v.play().catch(()=>{});requestAnimationFrame(suit)}}})();
 function billet(t,i){const b=document.createElement('button'),im=new Image,d=document.createElement('div'),n=document.createElement('b'),p=document.createElement('small');b.className='bil';im.src='thumbs/t'+i+'.jpg?v=39';im.alt='';titre(n,i);b.dataset.b=t.b;p.textContent=t.grip<.6?'Ça glisse beaucoup':t.grip<.95?'Ça glisse un peu':'Bonne adhérence';d.append(n,p);const c=document.createElement('div');c.className='tra';c.innerHTML=trace(i);b.append(im,d,c);return b}
 const QUAL=['Vitesse','Accélération','Virages','Facilité'];
 const barres=v=>{const d=document.createElement('div');d.className='jau';QUAL.forEach((t,i)=>{const q=document.createElement('div'),a=document.createElement('b'),g=document.createElement('span'),n=v.bar[i];a.textContent=t;g.className=n>=3?'fort':n===1?'bas':'';g.setAttribute('role','img');g.setAttribute('aria-label',n+' sur 4');for(let k=0;k<4;k++){const u=document.createElement('i');if(k<n)u.className='on';g.append(u)}q.append(a,g);d.append(q)});return d};
@@ -100,12 +100,15 @@ function pad(code,solo){
   const OPT={man:[[1,'1'],[3,'3'],[5,'5'],[8,'8']],laps:[[1,'1'],[3,'3'],[5,'5'],[10,'10']],mode:[['R','Course'],['C','Chrono']],view:[[1,'Plongeante'],[0,'Iso']],cam:[[0,'Proche'],[1,'Normal'],[2,'Large']],split:[[0,'Commun'],[1,'Divisé']],auto:[[1,'Auto'],[0,'Manuelle']],mus:[[1,'Oui'],[0,'Non']]};
   for(const row of document.querySelectorAll('#chef [data-o]')){const k=row.dataset.o;for(const [v,t] of OPT[k]){const b=document.createElement('button');b.textContent=t;b.dataset.v=v;b.onclick=()=>set(k,v);row.append(b)}}
   TR.forEach((t,i)=>{const b=billet(t,i);b.onclick=()=>set('pick',i);$('ctr').append(b)});const dessin=(el,i)=>{if(el.dataset.i!==String(i)){el.dataset.i=i;el.innerHTML=trace(i)}};
-  $('cch').onclick=()=>{if(cf){cf={...cf,pick:cf.tr};set('sel',1)}};$('cno').onclick=()=>set('sel',0);$('cok').onclick=()=>{cf={...cf,tr:cf.pick};set('sel',0)};$('chz').onclick=()=>{let i;do i=Math.random()*TR.length|0;while(i===cf.pick);set('pick',i)};
+  $('cch').onclick=()=>{if(cf){cf={...cf,pick:cf.tr};set('sel',1)}};$('cno').onclick=()=>set('sel',0);$('cok').onclick=()=>{cf={...cf,tr:cf.pick};set('sel',0)};{ // une seule carte à la fois : flèches ou glissement du doigt pour passer à la map voisine
+    const va=d=>{if(!cf)return;const n=TR.length,p=TR[cf.pick]?cf.pick:cf.tr,i=(p+d+n)%n;set('pick',i);const c=$('ctr').children[i];c.classList.remove('dr','ga');void c.offsetWidth;c.classList.add(d>0?'dr':'ga');for(const k of [i+1,i-1])new Image().src='thumbs/t'+(k+n)%n+'.jpg?v=39'};$('cga').onclick=()=>va(-1);$('cdr').onclick=()=>va(1);
+    let x=null,y=0;$('cav').addEventListener('touchstart',e=>{const t=e.touches[0];x=e.touches.length===1?t.clientX:null;y=t.clientY},{passive:true});$('cav').addEventListener('touchend',e=>{if(x===null)return;const t=e.changedTouches[0],a=t.clientX-x,b=t.clientY-y;x=null;if(Math.abs(a)>42&&Math.abs(a)>Math.abs(b)*1.3)va(a<0?1:-1)},{passive:true})}
+  $('chz').onclick=()=>{let i;do i=Math.random()*TR.length|0;while(i===cf.pick);set('pick',i)};
   let room8=7,seen=-1;
   $('cb-').onclick=()=>set('bots',Math.max(0,cf.bots-1));$('cb+').onclick=()=>set('bots',Math.min(room8,cf.bots+1));
   for(const [i,k,mx] of [['cm','man',8],['ct','laps',10]]){$(i+'-').onclick=()=>set(k,Math.max(1,cf[k]-1));$(i+'+').onclick=()=>set(k,Math.min(mx,cf[k]+1))}
-  function paint(){if(!cf)return;$('cmn').textContent=cf.man;$('ctn').textContent=cf.laps;const t=TR[cf.tr]||TR[0],p=TR[cf.pick]?cf.pick:cf.tr;$('cho').hidden=!cf.sel;$('reg').hidden=!!cf.sel;$('cim').src='thumbs/t'+cf.tr+'.jpg?v=39';dessin($('cit'),cf.tr);titre($('cnm'),cf.tr);$('cds').textContent=t.s;
-    [...$('ctr').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===p));$('cok').textContent='En route : '+TR[p].n;if(cf.sel&&seen!==p){seen=p;0}if(cf.sel)APERCU.lance($('ctr').children[p],p);else if(TEL||!$('sel')||$('sel').hidden)APERCU.stop();if(!cf.sel){if(seen!==-1)$('chef').scrollTop=0;seen=-1}
+  function paint(){if(!cf)return;$('cmn').textContent=cf.man;$('ctn').textContent=cf.laps;const t=TR[cf.tr]||TR[0],p=TR[cf.pick]?cf.pick:cf.tr;$('cho').hidden=!cf.sel;$('chef').classList.toggle('choix',!!cf.sel);$('reg').hidden=!!cf.sel;$('cim').src='thumbs/t'+cf.tr+'.jpg?v=39';dessin($('cit'),cf.tr);titre($('cnm'),cf.tr);$('cds').textContent=t.s;
+    [...$('ctr').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===p));$('cok').textContent='En route : '+TR[p].n;if(cf.sel&&seen!==p){seen=p}if(cf.sel)APERCU.lance($('ctr').children[p],p);else if(TEL||!$('sel')||$('sel').hidden)APERCU.stop();if(!cf.sel){if(seen!==-1)$('chef').scrollTop=0;seen=-1}
     for(const row of document.querySelectorAll('#chef [data-o]'))for(const b of row.querySelectorAll('button'))b.setAttribute('aria-pressed',String(cf[row.dataset.o])===b.dataset.v);
     $('cbn').textContent=Math.min(cf.bots,room8);$('rcb').hidden=$('rcl').hidden=cf.mode==='C'}
   const prendre=(m,c)=>{auto_=[m,c];chx=Date.now();rd=0;store.set('vg-me',JSON.stringify({n:$('nm').value.trim(),a:auto_}));push();voir();try{navigator.vibrate?.(8)}catch{}};
