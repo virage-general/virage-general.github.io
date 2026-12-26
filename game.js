@@ -8,7 +8,7 @@ const LD={},load=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createE
 const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=37');await load('vitrine.js?v=35');VITRINE.go(f)}catch{}};
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=37;
+const VER=38;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Entre téléphones ----------
@@ -56,7 +56,7 @@ async function connect(role,onPeer,onState,code){ // onPeer(id, présence ou nul
 }
 
 /* billet de voyage d'un circuit : photo, talon perforé, nom et ambiance */
-function billet(t,i){const b=document.createElement('button'),im=new Image,d=document.createElement('div'),n=document.createElement('b'),p=document.createElement('small');b.className='bil';im.src='thumbs/t'+i+'.jpg';im.alt='';n.textContent=t.n;p.textContent=t.grip<.6?'Ça glisse beaucoup':t.grip<.95?'Ça glisse un peu':'Bonne adhérence';d.append(n,p);b.append(im,d);return b}
+function billet(t,i){const b=document.createElement('button'),im=new Image,d=document.createElement('div'),n=document.createElement('b'),p=document.createElement('small');b.className='bil';im.src='thumbs/t'+i+'.jpg?v=38';im.alt='';n.textContent=t.n;p.textContent=t.grip<.6?'Ça glisse beaucoup':t.grip<.95?'Ça glisse un peu':'Bonne adhérence';d.append(n,p);b.append(im,d);return b}
 const QUAL=['Vitesse','Accélération','Virages','Facilité'];
 const barres=v=>{const d=document.createElement('div');d.className='jau';QUAL.forEach((t,i)=>{const q=document.createElement('div'),a=document.createElement('b'),g=document.createElement('span'),n=v.bar[i];a.textContent=t;g.className=n>=3?'fort':n===1?'bas':'';g.setAttribute('role','img');g.setAttribute('aria-label',n+' sur 4');for(let k=0;k<4;k++){const u=document.createElement('i');if(k<n)u.className='on';g.append(u)}q.append(a,g);d.append(q)});return d};
 /* ---------- Manette ----------
@@ -94,7 +94,7 @@ function pad(code,solo){
   let room8=7,seen=-1;
   $('cb-').onclick=()=>set('bots',Math.max(0,cf.bots-1));$('cb+').onclick=()=>set('bots',Math.min(room8,cf.bots+1));
   for(const [i,k,mx] of [['cm','man',8],['ct','laps',10]]){$(i+'-').onclick=()=>set(k,Math.max(1,cf[k]-1));$(i+'+').onclick=()=>set(k,Math.min(mx,cf[k]+1))}
-  function paint(){if(!cf)return;$('cmn').textContent=cf.man;$('ctn').textContent=cf.laps;const t=TR[cf.tr]||TR[0],p=TR[cf.pick]?cf.pick:cf.tr;$('cho').hidden=!cf.sel;$('reg').hidden=!!cf.sel;$('cim').src='thumbs/t'+cf.tr+'.jpg';$('cnm').textContent=t.n;$('cds').textContent=t.s;
+  function paint(){if(!cf)return;$('cmn').textContent=cf.man;$('ctn').textContent=cf.laps;const t=TR[cf.tr]||TR[0],p=TR[cf.pick]?cf.pick:cf.tr;$('cho').hidden=!cf.sel;$('reg').hidden=!!cf.sel;$('cim').src='thumbs/t'+cf.tr+'.jpg?v=38';$('cnm').textContent=t.n;$('cds').textContent=t.s;
     [...$('ctr').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===p));$('cok').textContent='En route : '+TR[p].n;if(cf.sel&&seen!==p){seen=p;$('ctr').children[p]?.scrollIntoView({block:'nearest'})}if(!cf.sel)seen=-1;
     for(const row of document.querySelectorAll('#chef [data-o]'))for(const b of row.querySelectorAll('button'))b.setAttribute('aria-pressed',String(cf[row.dataset.o])===b.dataset.v);
     $('cbn').textContent=Math.min(cf.bots,room8);$('rcb').hidden=$('rcl').hidden=cf.mode==='C'}
@@ -119,7 +119,7 @@ function pad(code,solo){
     $('chef').hidden=!(ok&&chef&&lob);$('suite').hidden=true;const gar=h?.ph==='garage';
     // fin de course : tout le monde passe tout de suite au choix de la voiture, et le meneur choisit le circuit sur le même écran
     if(end&&h.gi!==finG){finG=h.gi;finD=Date.now();ouvert=0;nxT=0}if(end&&!nxT)nx=h.nx|0;const ouv=!!(end&&x&&(!tel()||ouvert===finG||Date.now()-finD>(h.fi?30000:7000)));if(ouv)ouvert=finG;if(TEL)TEL.ouvert=ouv;
-    $('pch').hidden=!(ok&&tel()&&end&&x&&!ouv);$('gmap').hidden=!(end&&chef);if(end&&chef){const u='thumbs/t'+nx+'.jpg';if($('gmi').getAttribute('src')!==u)$('gmi').src=u;$('gmn').textContent=TR[nx].n}prets=h?.pr&&h.pr[1]>1?' '+h.pr[0]+'/'+h.pr[1]:'';
+    $('pch').hidden=!(ok&&tel()&&end&&x&&!ouv);$('gmap').hidden=!(end&&chef);if(end&&chef){const u='thumbs/t'+nx+'.jpg?v=38';if($('gmi').getAttribute('src')!==u)$('gmi').src=u;$('gmn').textContent=TR[nx].n}prets=h?.pr&&h.pr[1]>1?' '+h.pr[0]+'/'+h.pr[1]:'';
     const gv=!!(ok&&x&&(gar||ouv||lob&&!chef));chefG=chef;if(h?.ver)majPage(h.ver);if(gv&&auto_&&auto_[0]!==x[5]&&Date.now()-chx<4000)push();if(h){gi=h.gi|0;pris=(h.tk||[]).filter(c=>c!==x?.[2])}if(x&&x.length>5&&(!auto_||Date.now()-chx>4000&&(auto_[0]!==x[5]||auto_[1]!==x[2]))){if(!auto_||lob||gar||end)auto_=[x[5],x[2]]}
     if($('gars').hidden===gv){$('gars').hidden=!gv;if(gv)vitrine(()=>$('gars').hidden||!auto_?[]:[{cv:$('gic'),m:auto_[0],c:auto_[1]}])}$('pad').classList.toggle('menu',!$('chef').hidden||!$('suite').hidden||gv);if(gv){$('gok').hidden=!(gar||end);voir()}const drive=$('chef').hidden&&$('suite').hidden&&!gv&&!(tel()&&(!x||!run||gar));$('pad').classList.toggle('jeu',tel()&&!!h&&!gv&&!lob&&!gar);$('codb').hidden=!(TEL?.role==='host'&&!TEL.seul);if(TEL?.role==='host'){$('codt').textContent=TEL.code||'…';const L=(h?.jr||[]).map(j=>j[0]+j[1]).join();if($('cjr').dataset.k!==L){$('cjr').dataset.k=L;$('cjr').textContent='';for(const [n,c] of h?.jr||[]){const e=document.createElement('span');e.style.background=COL[c];e.textContent=n;$('cjr').append(e)}}}for(const e of document.querySelectorAll('.tv'))e.hidden=tel();$('two').hidden=!drive||!auto;if($('two').hidden&&inp.s&&auto){ordre=[];gd(0)}$('zones').hidden=!drive||auto;
     $('pe').hidden=!(ok&&lob)||tel();$('pr').hidden=!(ok&&x&&h.ph==='race'&&!x[3]);$('two').classList.toggle('attend',!!gar);$('pq').hidden=!(tel()||ok&&chef&&run);if(!run&&!tel())quit=0;if(!quit)$('pq').textContent='Quitter';
