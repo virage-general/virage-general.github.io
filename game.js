@@ -8,7 +8,7 @@ const LD={},load=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createE
 const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=37');await load('vitrine.js?v=35');VITRINE.go(f)}catch{}};
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=44;
+const VER=45;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Entre téléphones ----------
@@ -56,8 +56,9 @@ async function connect(role,onPeer,onState,code){ // onPeer(id, présence ou nul
 }
 
 /* billet de voyage d'un circuit : photo, talon perforé, nom et ambiance */
-// nom illustré de chaque circuit : une image, avec un reflet qui passe sur les lettres
-function titre(el,i){if(el.dataset.t===String(i))return;el.dataset.t=i;const u='titres/t'+i+'.webp?v=41',im=new Image;im.src=u;im.alt=TR[i].n;const e=document.createElement('i');e.style.webkitMaskImage=e.style.maskImage='url('+u+')';el.classList.add('tit');el.style.setProperty('--d',-(i*.83%4)+'s');el.replaceChildren(im,e)}
+// nom d'un circuit : la police du jeu, en une seule couleur unie propre à chaque map
+const TEINTE=['#ff7fc0','#86dc72','#ffa3cf','#ffcb4d','#f3c07a','#62d4f3','#ff9566','#ffd884','#b3e0ff','#8fbcff','#d9dee9','#bba2ff'];
+function titre(el,i){if(el.dataset.t===String(i))return;el.dataset.t=i;el.classList.add('tit');el.textContent=TR[i].n;el.style.setProperty('--n',Math.max(9,TR[i].n.length));el.style.color=TEINTE[i]}
 function trace(i){const t=TRACES[i];return `<svg viewBox="-9 -9 ${t.w+18} ${t.h+18}" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${t.d}" stroke="#1d1a2b" stroke-width="13"/><path d="${t.d}" stroke="#fff" stroke-width="7.5"/>${t.e?`<path d="${t.e}" stroke="#1d1a2b" stroke-width="13" stroke-linecap="butt"/><path d="${t.e}" stroke="#fff" stroke-width="7.5"/>`:''}<circle class="dep" cx="${t.s[0]}" cy="${t.s[1]}" r="6.5" fill="#ff5d4a" stroke="#1d1a2b" stroke-width="2.5"/><circle class="pos" r="9" cx="-99" cy="-99" fill="#ff3b3b" stroke="#fff" stroke-width="4"/></svg>`}
 // aperçu : sur la carte choisie, un tour du circuit défile et la voiture avance sur le petit plan
 // Les films des maps voisines sont prêts d'avance (et leur première image affichée) : en changeant de map, les voitures roulent tout de suite.
@@ -108,7 +109,7 @@ function pad(code,solo){
   const OPT={man:[[1,'1'],[3,'3'],[5,'5'],[8,'8']],laps:[[1,'1'],[3,'3'],[5,'5'],[10,'10']],mode:[['R','Course'],['C','Chrono']],view:[[1,'Plongeante'],[0,'Iso']],cam:[[0,'Proche'],[1,'Normal'],[2,'Large']],split:[[0,'Commun'],[1,'Divisé']],auto:[[1,'Auto'],[0,'Manuelle']],mus:[[1,'Oui'],[0,'Non']]};
   for(const row of document.querySelectorAll('#chef [data-o]')){const k=row.dataset.o;for(const [v,t] of OPT[k]){const b=document.createElement('button');b.textContent=t;b.dataset.v=v;b.onclick=()=>set(k,v);row.append(b)}}
   TR.forEach((t,i)=>{const b=billet(t,i);b.onclick=()=>set('pick',i);$('ctr').append(b)});const dessin=(el,i)=>{if(el.dataset.i!==String(i)){el.dataset.i=i;el.innerHTML=trace(i)}};
-  $('cch').onclick=()=>{if(cf){cf={...cf,pick:cf.tr};set('sel',1)}};$('cno').onclick=()=>set('sel',0);$('cok').onclick=()=>{cf={...cf,tr:cf.pick};set('sel',0)};const nT=TR.length,bande=TR.map((t,i)=>{const b=document.createElement('button'),im=new Image,ti=new Image;im.src='thumbs/t'+i+'.jpg?v=39';ti.src='titres/t'+i+'.webp?v=41';im.alt='';ti.alt=t.n;b.append(im,ti);b.onclick=()=>set('pick',i);$('cst').append(b);return b});let pos=-1,tm=0;
+  $('cch').onclick=()=>{if(cf){cf={...cf,pick:cf.tr};set('sel',1)}};$('cno').onclick=()=>set('sel',0);$('cok').onclick=()=>{cf={...cf,tr:cf.pick};set('sel',0)};const nT=TR.length,bande=TR.map((t,i)=>{const b=document.createElement('button'),im=new Image,ti=document.createElement('span');im.src='thumbs/t'+i+'.jpg?v=39';im.alt='';ti.textContent=t.n.replace('Royaume des g','G');b.append(im,ti);b.onclick=()=>set('pick',i);$('cst').append(b);return b});let pos=-1,tm=0;
   // la carte choisie glisse avec son cadre, l'ancienne s'en va de l'autre côté
   const manege=p=>{const C=$('ctr').children,L=['ici','avant','apres','part'];if(p===pos)return;const de=pos,d=de<0?0:((p-de+nT)%nT)<=nT/2?1:-1;pos=p;clearTimeout(tm);
       const n=C[p];if(d&&!n.classList.contains('avant')&&!n.classList.contains('apres')){n.classList.add('sec',d>0?'apres':'avant');void n.offsetWidth;n.classList.remove('sec')}
