@@ -76,7 +76,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 /* choix du circuit : des billets de voyage */
 #sel{position:absolute;inset:0;z-index:4;background:#1d1a2be8;color:#fff;display:flex;flex-direction:column;padding:20px 28px 24px;gap:14px;overflow-y:auto}
 #sel header{display:flex;align-items:center;gap:12px}#sel h2{font-size:40px}#sel header p{flex:1;margin:0;font-size:20px;color:#ffe9a0}#sel header button{color:var(--ink)}
-#selg{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:14px;min-height:430px}
+#selg{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:14px;min-height:560px}
 .bil{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:0;border-radius:14px;overflow:hidden;background:#fffaf0;color:var(--ink);text-align:left;transition:transform .16s,opacity .16s;min-height:0}
 .bil img{width:100%;height:100%;object-fit:cover;display:block;min-height:0}
 .bil>div:nth-child(2){padding:9px 12px 10px;}.bil b{display:block;font:400 19px/1.1 "Bowlby One",Impact,sans-serif}.bil small{display:block;font-size:14px;margin-top:3px}
@@ -122,7 +122,7 @@ button[aria-pressed=true]{background:var(--ink);color:#fff}
 #form input{min-height:52px;border:3px solid var(--ink);border-radius:12px;padding:0 14px;font-size:20px;background:#fff;width:100%}
 #chef{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;background:var(--y);display:flex;flex-direction:column;gap:12px;padding:14px 16px 0}
 #reg{display:flex;flex-direction:column;gap:12px;flex:1 0 auto}#cch{display:grid;grid-template-columns:42% 1fr;gap:12px;padding:0;overflow:hidden;text-align:left;background:#fffaf0;flex:none}#cch img{width:100%;height:100%;min-height:118px;object-fit:cover;display:block}#cch span{padding:12px 12px 12px 0;display:flex;flex-direction:column;gap:6px}#cch b{font-size:20px}#cch small{font-size:14px;font-weight:600}#cch u{margin-top:auto;color:#b3211a}
-#cho{display:flex;flex-direction:column;gap:12px}#cho h2{font-size:30px}#ctr{isolation:isolate;position:relative;z-index:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:4px}#ctr .bil{height:150px;scroll-margin:12px 0 150px}#ctr .bil b{font-size:16px}#ctr .bil[aria-pressed=true]{background:#fff}
+#cho{display:flex;flex-direction:column;gap:12px}#cho h2{font-size:30px}#ctr{isolation:isolate;position:relative;z-index:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:4px}#ctr .bil{height:172px;scroll-margin:12px 0 150px}#ctr .bil b{font-size:16px}#ctr .bil[aria-pressed=true]{background:#fff}
 #cba{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0 12px;background:var(--y)}#cok{grid-column:1/3;font-size:18px}
 #chef [data-o]{display:flex;gap:6px}#chef .row b{min-width:28px;text-align:center;font-size:20px}#chef details{background:#ffffff70;border-radius:14px;padding:4px 12px}#chef summary{min-height:44px;display:flex;align-items:center;cursor:pointer}#chef details .row{flex-wrap:wrap;padding:5px 0}
 #cgo{position:sticky;bottom:0;z-index:5;flex:none;min-height:64px;margin:auto 0 12px;box-shadow:0 0 0 12px var(--y)}
@@ -217,6 +217,12 @@ button,input,#join,.bil,#card li,#brake,#steer{color:var(--ink)}#card li.tete,.g
 #hud .dam{font-size:.9em;margin:0 5px 0 2px}
 /* cérémonie */
 #podt{text-align:center}#podt span{display:inline-block;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}#podt.att span{animation:att .55s ease-in-out infinite alternate}@keyframes att{from{transform:scale(1)}to{transform:scale(1.07)}}#podt.m1 span{color:#ffd23a}#podt.m2 span{color:#e6ecf8}#podt.m3 span{color:#f0a468}
+/* noms illustrés des circuits */
+.tit{position:relative;display:block!important;line-height:0!important;overflow:hidden}.tit img{width:100%!important;height:100%!important;min-height:0!important;object-fit:contain!important;border-radius:0!important;display:block}
+.tit i{position:absolute;inset:0;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat;overflow:hidden;pointer-events:none}.tit i::after{content:'';position:absolute;top:-20%;bottom:-20%;left:0;width:24%;background:linear-gradient(90deg,#fff0,#ffffff80 50%,#fff0);transform:translateX(-160%) skewX(-14deg);animation:reflet 4.2s var(--d,0s) ease-in-out infinite}@keyframes reflet{0%,55%{transform:translateX(-160%) skewX(-14deg)}85%,100%{transform:translateX(520%) skewX(-14deg)}}@media(prefers-reduced-motion:reduce){.tit i{display:none}}
+.bil .tit{height:52px}.bil>div:nth-child(2){padding:7px 8px 9px!important;text-align:center;background:var(--fb,#23225a)}.bil small{color:#e9e8ff;font-size:13px!important;margin-top:4px!important}
+.bil[data-b=tokyo]{--fb:linear-gradient(#2a1452,#170b34)}.bil[data-b=foret]{--fb:linear-gradient(#14382a,#0a2118)}.bil[data-b=bonbon]{--fb:linear-gradient(#6a2550,#431434)}.bil[data-b=dubai]{--fb:linear-gradient(#123a5c,#0b2440)}.bil[data-b=egypte]{--fb:linear-gradient(#17505a,#0c3038)}.bil[data-b=recif]{--fb:linear-gradient(#0a3468,#051d42)}.bil[data-b=perou]{--fb:linear-gradient(#16464a,#0b2a30)}.bil[data-b=paris]{--fb:linear-gradient(#1b1d4c,#0f1030)}.bil[data-b=norvege]{--fb:linear-gradient(#1c4478,#102a50)}.bil[data-b=santorin]{--fb:linear-gradient(#2478c8,#14509a)}.bil[data-b=lune]{--fb:linear-gradient(#262b3c,#141824)}.bil[data-b=galaxie]{--fb:linear-gradient(#24104e,#0e0628)}
+@media(min-width:900px){#selg .tit{height:76px}#selg .tra svg{width:92px;height:76px}}#cnm.tit{height:62px;margin-right:4px}#gmn.tit{height:40px}#name .tit{width:250px;height:84px}#load .tit{width:min(78vw,520px);height:min(28vw,190px)}
 /* choix de la voiture */
 .tourne{position:relative;flex:1 1 0;min-height:0}.tourne img{position:absolute;inset:0;width:100%;height:100%;max-height:none!important;object-fit:contain;padding:8%}.tourne canvas{position:absolute;inset:0;width:100%;height:100%}.tourne:has(canvas.la) img{visibility:hidden}
 #gi3{flex:1 1 150px;min-height:150px;max-height:260px}#gv{justify-content:center}#gt{color:#cfceff}
@@ -246,5 +252,5 @@ button,input,#join,.bil,#card li,#brake,#steer{color:var(--ink)}#card li.tete,.g
 <script src="qrcode.js"></script>
 <script src="circuits.js?v=39"></script>
 <script src="traces.js?v=39"></script>
-<script src="game.js?v=40"></script>
+<script src="game.js?v=41"></script>
 </body></html>
