@@ -90,6 +90,11 @@ function build(t){
   t.rampe=(k,al)=>{for(const b of t.bos){let d=k-b;if(d>N/2)d-=N;else if(d<-N/2)d+=N;if(d>1||d<-8)continue;const s=d*DS+al;if(s>-RL&&s<=0){const x=1+s/RL;return[BH*Math.pow(x,1.3),BH*1.3*Math.pow(x,.3)/RL]}}return null};
   /* flaques : 4 par circuit, à gauche ou à droite, jamais sur une bosse, au départ ou dans un virage serré ; il reste toujours la place de les éviter */
   t.fl=[];{const R=rng(t.b.length*313+N);for(let e=0;e<900&&t.fl.length<4;e++){const k=24+Math.floor(R()*(N-44)),c=pts[k].c;if(t.fl.some(q=>gap(q.k,k)<86)||t.bos.some(b=>{const d=((k-b+N+N/2)%N)-N/2;return d>-15&&d<26}))continue;let mx=0;for(let j=-2;j<=9;j++)mx=Math.max(mx,pts[M(k+j)].c);if(mx>.036||[...t.pass,...t.croix.flatMap(q=>[q[0],q[1]])].some(q=>gap(q,k)<8))continue;const g=(t.fl.length%2?1:-1)*(R()<.8?1:-1);t.fl.push({k,o:g*(3.1+R()*2.6),L:4.1+R()*1.1,l:2.7+R()*.5,g:R()*6})}}
+  /* boosts : 2 par circuit, à la sortie d'un virage, juste avant une portion rapide (de préférence sur la montée d'un étage). Un peu décalés du milieu : il faut les viser */
+  t.bo=[];{const avant=(a,b)=>((a-b)%N+N)%N,cache=[...t.pass,...t.croix.map(([a,b])=>pts[a].y<pts[b].y?a:b)];for(let e=0;e<2;e++){let b=-1,bs=1e9;for(let i=22;i<N-38;i++){
+      if(t.bo.some(q=>gap(q.k,i)<N*.27)||cache.some(q=>gap(q,i)<8)||t.fl.some(q=>gap(q.k,i)<8)||t.bos.some(q=>avant(q,i)<14||avant(i,q)<12))continue;let mx=0,s=0;for(let k=-2;k<=3;k++)mx=Math.max(mx,pts[M(i+k)].c);if(mx>.022)continue;
+      for(let k=0;k<26;k++)s+=pts[M(i+k)].c/26*(k<14?1.4:.6);let v=0;for(let k=4;k<14;k++)v=Math.max(v,pts[M(i-k)].c);s-=Math.min(.03,v)*.25;if(pts[i].sl>.05)s-=.005;if(t.bos.some(q=>avant(q,i)<44))s+=.006;if(t.fl.some(q=>avant(q.k,i)<16))s+=.004;if(s<bs){bs=s;b=i}}
+    if(b<0)break;let c=0;for(let k=6;k<60&&!c;k++){const p=pts[M(b+k)];if(p.c>.016)c=Math.sign(p.cs)}t.bo.push({k:b,o:(c||1)*3.8})}}
   t.dist=(x,z)=>{let m=1e9;for(const p of t.pts){const d=(p.x-x)**2+(p.z-z)**2;if(d<m)m=d}return Math.sqrt(m)};
   return t;
 }

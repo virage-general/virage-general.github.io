@@ -24,6 +24,9 @@ let m=0,dc=0,e=0;for(const v of o)dc+=v/n;for(const v of o)e+=(v-dc)**2/n;e=Math
   const oter=(k,v)=>{v.g.gain.setTargetAtTime(0,ac.currentTime,.05);v.s.stop(ac.currentTime+.35);voix.delete(k)};
   // turbo de la voiture de rallye : « pschitt » au lever de pied
   function pschitt(){const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=crisse.buffer;f.type='bandpass';f.frequency.setValueAtTime(5200,t);f.frequency.exponentialRampToValueAtTime(1800,t+.22);f.Q.value=1.4;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.26);s.connect(f).connect(g).connect(sortie);s.start(t,Math.random());s.stop(t+.3)}
+  // boost : souffle qui monte d'un coup puis file, avec un sifflement de turbine
+  function boost(){if(!ac||ac.state!=='running')return;const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=crisse.buffer;s.loop=true;f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(350,t);f.frequency.exponentialRampToValueAtTime(5200,t+.38);f.frequency.exponentialRampToValueAtTime(900,t+2.3);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.95,t+.16);g.gain.exponentialRampToValueAtTime(.3,t+.9);g.gain.exponentialRampToValueAtTime(.001,t+2.4);s.connect(f).connect(g).connect(sortie);s.start(t,Math.random());s.stop(t+2.5);
+    for(const [ty,a,b,v] of [['sawtooth',95,420,.2],['sine',520,2300,.16]]){const o=ac.createOscillator(),h=ac.createGain(),l=ac.createBiquadFilter();o.type=ty;l.type='lowpass';l.frequency.value=2600;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+.5);o.frequency.exponentialRampToValueAtTime(b*.7,t+2.1);h.gain.setValueAtTime(.001,t);h.gain.exponentialRampToValueAtTime(v,t+.1);h.gain.exponentialRampToValueAtTime(v*.35,t+.8);h.gain.exponentialRampToValueAtTime(.001,t+2.1);o.connect(l).connect(h).connect(sortie);o.start(t);o.stop(t+2.2)}}
   // L : [{k,m,v (0 à 1 de sa pointe),e (effort 0 à 1),g (glisse 0 à 1)}]
   function maj(L,actif){if(!ac||ac.state!=='running')return;const t=ac.currentTime,vus=new Set;let gl=0;if(!actif)L=[];const part=1/Math.sqrt(Math.max(1,L.length));
     for(const c of L){vus.add(c.k);let v=voix.get(c.k);if(v&&v.m!==c.m){oter(c.k,v);v=null}if(!v)voix.set(c.k,v=creer(c.m));gl=Math.max(gl,c.g);const d=D[c.m];
@@ -31,4 +34,4 @@ let m=0,dc=0,e=0;for(const v of o)dc+=v/n;for(const v of o)e+=(v-dc)**2/n;e=Math
         v.g.gain.setTargetAtTime(d.vol*part*pas*(.42+.58*c.e),t,.04);v.f.frequency.setTargetAtTime(d.f[0]+(d.f[1]-d.f[0])*(.25+.75*c.e)*(.4+.6*x),t,.06);if(c.m===1&&v.p>.75&&c.e<.55)pschitt();v.p=c.e}
       else{v.s.playbackRate.setTargetAtTime(.35+c.v*2.5,t,.05);v.g.gain.setTargetAtTime(part*(.05+.12*c.v+.17*c.e),t,.05);v.f.frequency.setTargetAtTime(900+1500*c.v,t,.08)}}
     for(const [k,v] of [...voix])if(!vus.has(k))oter(k,v);cg.gain.setTargetAtTime(gl*.09,t,.05)}
-  return{init,maj,rendre:(c,m)=>{ac=c;buf=[];return tampon(m)}}})();
+  return{init,maj,boost,rendre:(c,m)=>{ac=c;buf=[];return tampon(m)}}})();
