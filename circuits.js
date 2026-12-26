@@ -85,8 +85,8 @@ function build(t){
   t.g0=t.b==='lune'||t.b==='galaxie'?31:35; // on vole un peu plus longtemps dans l'espace
   // rampe sous la voiture, à s mètres du bord : [hauteur, pente], ou rien
   t.rampe=(k,al)=>{for(const b of t.bos){let d=k-b;if(d>N/2)d-=N;else if(d<-N/2)d+=N;if(d>1||d<-8)continue;const s=d*DS+al;if(s>-RL&&s<=0){const x=1+s/RL;return[BH*Math.pow(x,1.3),BH*1.3*Math.pow(x,.3)/RL]}}return null};
-  /* flaques : 7 par circuit, à gauche ou à droite, jamais sur une bosse, au départ ou dans un virage serré ; il reste toujours la place de les éviter */
-  t.fl=[];{const R=rng(t.b.length*313+N);for(let e=0;e<900&&t.fl.length<7;e++){const k=24+Math.floor(R()*(N-44)),c=pts[k].c;if(t.fl.some(q=>gap(q.k,k)<46)||t.bos.some(b=>{const d=((k-b+N+N/2)%N)-N/2;return d>-15&&d<26}))continue;let mx=0;for(let j=-2;j<=9;j++)mx=Math.max(mx,pts[M(k+j)].c);if(mx>.036||[...t.pass,...t.croix.flatMap(q=>[q[0],q[1]])].some(q=>gap(q,k)<8))continue;const g=(t.fl.length%2?1:-1)*(R()<.8?1:-1);t.fl.push({k,o:g*(3.1+R()*2.6),L:4.1+R()*1.1,l:2.7+R()*.5,g:R()*6})}}
+  /* flaques : 4 par circuit, à gauche ou à droite, jamais sur une bosse, au départ ou dans un virage serré ; il reste toujours la place de les éviter */
+  t.fl=[];{const R=rng(t.b.length*313+N);for(let e=0;e<900&&t.fl.length<4;e++){const k=24+Math.floor(R()*(N-44)),c=pts[k].c;if(t.fl.some(q=>gap(q.k,k)<86)||t.bos.some(b=>{const d=((k-b+N+N/2)%N)-N/2;return d>-15&&d<26}))continue;let mx=0;for(let j=-2;j<=9;j++)mx=Math.max(mx,pts[M(k+j)].c);if(mx>.036||[...t.pass,...t.croix.flatMap(q=>[q[0],q[1]])].some(q=>gap(q,k)<8))continue;const g=(t.fl.length%2?1:-1)*(R()<.8?1:-1);t.fl.push({k,o:g*(3.1+R()*2.6),L:4.1+R()*1.1,l:2.7+R()*.5,g:R()*6})}}
   t.dist=(x,z)=>{let m=1e9;for(const p of t.pts){const d=(p.x-x)**2+(p.z-z)**2;if(d<m)m=d}return Math.sqrt(m)};
   return t;
 }
