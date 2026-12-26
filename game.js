@@ -8,7 +8,7 @@ const LD={},load=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const s=document.createE
 const vitrine=async f=>{try{await load('three.min.js');await load('monde.js?v=46');await load('vitrine.js?v=35');VITRINE.go(f)}catch{}};
 /* ---------- Version ----------
    Un téléphone garde souvent une ancienne page en mémoire. Chaque page compare sa version à celle en ligne (et à celle de l'écran) et se recharge toute seule. */
-const VER=48;
+const VER=49;
 function majPage(v){if(!(v>VER))return;try{if(sessionStorage.getItem('vg-maj')===String(v))return;sessionStorage.setItem('vg-maj',v)}catch{}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}
 const verif=()=>{if(!LOCAL&&!window.claude?.use)fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>majPage(j.v)).catch(()=>{})};
 /* ---------- Entre téléphones ----------
@@ -18,6 +18,7 @@ let TEL=null;
 /* ---------- Réseau ----------
    Trois liaisons, même interface : salon Claude, serveur Wi-Fi (serveur.py), ou site web (PeerJS, liaison directe entre appareils). */
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let FPS=+store.get('sr-fps')||0;const voirFps=()=>!!FPS;
 const CLAUDE=!!window.claude?.use,WEB=!LOCAL&&!CLAUDE;
 const rtc=()=>new Promise(async ok=>{if(!window.Peer)await load('peerjs.min.js');ok()});
 const PCFG=window.PEER_CFG||{};
@@ -128,6 +129,7 @@ function pad(code,solo){
   $('chz').onclick=()=>{let i;do i=Math.random()*TR.length|0;while(i===vu());vise(i)};
   let room8=7,seen=-1;
   $('cb-').onclick=()=>set('bots',Math.max(0,cf.bots-1));$('cb+').onclick=()=>set('bots',Math.min(room8,cf.bots+1));
+  {const b=$('cfps'),m=()=>{b.setAttribute('aria-pressed',voirFps());b.textContent=voirFps()?'Affiché':'Caché';$('fps').hidden=!voirFps()};b.onclick=()=>{store.set('sr-fps',voirFps()?0:1);FPS=voirFps()?0:1;m()};m()}
   for(const [i,k,mx] of [['cm','man',8],['ct','laps',10]]){$(i+'-').onclick=()=>set(k,Math.max(1,cf[k]-1));$(i+'+').onclick=()=>set(k,Math.min(mx,cf[k]+1))}
   function paint(){if(!cf)return;$('cmn').textContent=cf.man;$('ctn').textContent=cf.laps;const t=TR[cf.tr]||TR[0],p=vu(),sel=!!(suite||cf.sel);$('cho').hidden=!sel;$('chef').classList.toggle('choix',sel);$('chef').classList.toggle('apres',!!suite);$('reg').hidden=sel;$('cim').src='thumbs/t'+cf.tr+'.jpg?v=39';dessin($('cit'),cf.tr);titre($('cnm'),cf.tr);$('cds').textContent=t.s;
     [...$('ctr').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===p));$('cok').textContent=(suite?'Choisir : ':'En route : ')+TR[p].n;if(sel&&seen!==p){seen=p}if(sel){manege(p);APERCU.lance($('ctr').children[p],p,$('ctr').children)}else if(TEL||!$('sel')||$('sel').hidden)APERCU.stop();if(!sel){ferme();if(seen!==-1)$('chef').scrollTop=0;seen=-1}
@@ -447,7 +449,7 @@ async function host(solo){
       o.visible=!c.ghost||Math.floor(c.ghost*9)%2===0;
       c.roll+=(-c.st*clamp(c.sp/45,0,1)*.11-c.roll)*Math.min(1,dt*9);M.body.rotation.x=c.roll+c.bump+osc*.13;const pit=(c.g?.022:0)-(c.b?.05:0);M.body.rotation.z+=(pit-M.body.rotation.z)*Math.min(1,dt*8);M.body.position.y=(c.wt<.8?-.17*Math.exp(-c.wt*7)*Math.cos(c.wt*17):0)+Math.sin(time*31+c.o)*.008*Math.min(1,c.sp/10+.4);
       for(const w of M.wh){w.q.rotation.z-=c.sp*dt/w.r;w.p.position.y=w.r-(c.air?.16:0);if(w.f)w.p.rotation.y=-c.st*.48+osc*.55+c.dr*1.2}
-      const v=Math.abs(c.sp),ca=Math.cos(c.ra),sa=Math.sin(c.ra);if(!c.air&&(c.slide>4||c.gl>0||c.wt<1||(c.b&&v>18)||(c.g&&v>2&&v<11&&S.ph==='race'))){
+      const v=Math.abs(c.sp),ca=Math.cos(c.ra),sa=Math.sin(c.ra);if(!c.air&&(c.slide>4||c.gl>0||c.wt<1||(c.b&&v>18)||(c.g&&v>2&&v<11&&S.ph==='race'))&&(c.trc=(c.trc||0)+dt)>.012){const dt=Math.min(.06,c.trc);c.trc=0;
         for(const s of [-.95,.95]){const x=c.rx-ca*1.9-sa*s,z=c.rz-sa*1.9+ca*s;const l=Math.hypot(c.vx,c.vz)*dt+.1,a=Math.atan2(c.vz,c.vx),ux=Math.cos(a)*l,uz=Math.sin(a)*l,wx=-Math.sin(a)*.17,wz=Math.cos(a)*.17,pk=T.pts[c.k],yy=(X,Z)=>pk.y+((X-pk.x)*Math.cos(pk.a)+(Z-pk.z)*Math.sin(pk.a))*pk.sl+.06,y=yy(x,z),y2=yy(x-ux,z-uz),i=si*18;sp.set([x+wx,y,z+wz,x-wx,y,z-wz,x-ux-wx,y2,z-uz-wz,x+wx,y,z+wz,x-ux-wx,y2,z-uz-wz,x-ux+wx,y2,z-uz+wz],i);sg.attributes.position.addUpdateRange(i,18);si=(si+1)%NS;
           if(Math.random()<dt*(v<11?9:28))puff(x,c.ry+.3,z,-ca*3+c.vx*.05+(Math.random()-.5)*2,1.2+Math.random(),-sa*3+c.vz*.05+(Math.random()-.5)*2,1.05,1.35,['egypte','dubai'].includes(T.b)?'#ffe6bc':'#ffffff')}sg.attributes.position.needsUpdate=true}}
     let nv=0;for(let i=0;i<NP;i++){const p=puffs[i];if(p.l<=0){pS[i]=0;pC[i*4+3]=0;continue}nv++;p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.add)p.vy-=20*dt;const f=Math.max(0,p.l/p.L);pP[i*3]=p.x;pP[i*3+1]=p.y;pP[i*3+2]=p.z;pC[i*4]=p.c.r;pC[i*4+1]=p.c.g;pC[i*4+2]=p.c.b;pC[i*4+3]=p.add?Math.min(1,f*1.3):.34*Math.min(1,f*1.3)*Math.min(1,(1-f)*5);pS[i]=p.add?p.r*1.5:p.r*(1+(1-f)*2.4)}
@@ -532,7 +534,7 @@ async function host(solo){
     const att=now-vu;if(att>2500&&now-pauseT>1000){pauseT=now;$('info').textContent='En pause…'}if(att>2200&&S.ph==='race'){rest=0;mix=1;return} // plus de nouvelles du créateur : on attend sans dériver
     if(att>280&&S.auto)for(const o of cars)if(o!==c&&!o.bot)o.p.s=0; // sans nouvelles, les autres suivent la route
     rest+=dt;while(rest>=1/120){rest-=1/120;if(S.ph!=='count')S.t+=1/120;step(1/120)}mix=rest*120;
-    if(c){hist.push([now-rest*1000,c.x,c.z,c.a,S.auto?c.al||0:c.sp]);if(hist.length>90)hist.shift()}}
+    if(c){hist.push([now-rest*1000,c.x,c.z,c.a,S.auto?c.al||0:c.sp]);if(hist.length>200)hist.shift()}}
 
   /* déroulé */
   // pause : tout s'arrête chez tout le monde ; n'importe quel pilote peut reprendre, après un court « Prêt ? »
@@ -637,12 +639,14 @@ async function host(solo){
     else if(WEB&&s){$('join').classList.add('web');$('how').textContent='Sur votre téléphone, ouvrez '+location.host+location.pathname.replace(/\/(index\.html)?$/,'')+' puis entrez ce code :';$('addr').textContent=code}
     else if(WEB)$('how').textContent='Salon indisponible, nouvel essai…'}).then(f=>{send=f;if(T)tell()});
   /* boucle */
-  let last=performance.now(),rest=0,tick=0,som=0,nim=0,essai=null,fige=0;const ombres=()=>{gl.shadowMap.autoUpdate=!low&&q2>.9};
+  let last=performance.now(),rest=0,tick=0,som=0,nim=0,essai=null,fige=0,ecran=1/60,cad=[],nf=0,tf2=0;const ombres=()=>{gl.shadowMap.autoUpdate=!low&&q2>.9};
   function frame(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;
+    if(raw>.004&&raw<.05){cad.push(raw);if(cad.length>=40){const m=cad.sort((a,b)=>a-b)[20];if(m<ecran){if(m<ecran*.8){fige=0;essai=null}ecran=Math.max(1/125,m)}cad=[]}}
+    if(voirFps()){nf++;if((tf2+=raw)>.5){$('fps').textContent=Math.round(nf/tf2)+' fps';nf=tf2=0}}
     const cache=!!loading||TEL&&(S.ph==='lobby'||S.ph==='garage'||S.ph==='end'&&TEL.ouvert);if(cache&&S.pod&&!S.pod.mu){S.pod.mu=1;CEREM.stop()} // un panneau recouvre la course : rien à calculer ni à dessiner
     if(raw<.25&&Wd&&!cache&&!S.pod&&!S.pa&&document.visibilityState==='visible'){som+=raw;nim++;if(som>2.2){const m=som/nim;som=nim=0; // un écran bridé à 30 images par seconde (mode économie) n'y gagne rien : on lui rend sa netteté
         if(essai){if(m>essai[1]*.93){q2=essai[0];fige=1;ombres();layout()}else store.set('vg-q46',q2);essai=null}
-        else if(!fige&&m>.0205&&q2>.6){essai=[q2,m];q2=q2>.9?.84:q2>.8?.7:.58;ombres();layout()}}}else som=nim=0
+        else if(!fige&&m>ecran*1.23&&q2>.6){essai=[q2,m];q2=q2>.9?.84:q2>.8?.7:.58;ombres();layout()}}}else som=nim=0
     if((S.ph==='garage'||S.ph==='end')&&!CLI)pretes();
     const vrai=TEL?Math.min(.4,raw):dt; // un téléphone qui ralentit un instant rattrape, au lieu de tirer tout le monde en arrière
     if(S.pa===2&&!CLI&&now>S.rp){S.pa=0;pauseTV();musique();tell()}
